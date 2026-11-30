@@ -1,5 +1,5 @@
 # CONSULTLY
-## Student Consultation Booking System 
+Student Consultation Booking System 
 
 ## Group Members
 | No. | Name | Matric.No |
