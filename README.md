@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="./file_000000006fe88211a8a0f5481a97a259.png" width="100%" alt="Consultly Banner">
+</div>
+
 # CONSULTLY
 Student Consultation Booking System 
 
