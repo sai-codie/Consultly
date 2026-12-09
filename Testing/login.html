@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Consultly - Login</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #182147;
+      color: #141b2d;
+    }
+
+    /* Bingkai penuh memenuhi layar */
+    .full-frame {
+      min-height: 100vh;
+      width: 100%;
+      background-color: #182147;
+      padding: 12px 16px 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top bar gelap di bahagian atas bingkai */
+    .topbar {
+      background-color: #182147;
+      color: #FFFFFF;
+      padding: 8px 14px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* Area utama penuh mengisi sisa layar di dalam border */
+    .page-wrapper {
+      flex: 1;
+      width: 100%;
+      background-color: #F3F4FB;
+      border-radius: 18px;
+      padding: 36px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Kad login putih di tengah */
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background-color: #FFFFFF;
+      border-radius: 14px;
+      padding: 28px 30px;
+      box-shadow: 0 8px 24px rgba(24, 33, 71, 0.08);
+    }
+
+    .header-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .mascot-box {
+      width: 66px;
+      height: 66px;
+      border-radius: 14px;
+      background-color: #F3F4FB;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .brand-icon img,
+    .mascot-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .welcome-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #182147;
+      line-height: 1.2;
+    }
+
+    .welcome-sub {
+      font-size: 12px;
+      color: #888B9F;
+      margin-top: 4px;
+    }
+
+    /* Tab pilihan peranan: Student / Lecturer */
+    .role-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #888B9F;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background-color: #3D4590;
+      color: #FFFFFF;
+    }
+
+    /* Field borang */
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #182147;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #888B9F;
+      border-radius: 7px;
+      font-size: 14px;
+      color: #182147;
+      background-color: #FFFFFF;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      outline: none;
+      border-color: #3D4590;
+    }
+
+    .show-pass-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: #182147;
+    }
+
+    /* Kotak mesej ralat */
+    .error-box {
+      background-color: #FCE4E2;
+      border: 1px solid #C16E69;
+      color: #C16E69;
+      font-size: 12px;
+      padding: 9px 12px;
+      border-radius: 7px;
+      margin-bottom: 14px;
+    }
+
+    /* Butang Log in */
+    .login-btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 7px;
+      background-color: #3D4590;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .login-btn:hover {
+      background-color: #2f3673;
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #888B9F;
+    }
+  </style>
+</head>
+<body>
+  <div class="full-frame">
+    <header class="topbar">
+      <span class="brand-icon">
+        <img src="login profile.jpeg" alt="Consultly Top Logo">
+      </span>
+      <span>Consultly</span>
+    </header>
+
+    <div class="page-wrapper">
+      <main class="login-card">
+        <div class="header-box">
+          <div class="mascot-box">
+            <img src="login icon.jpeg" alt="Consultly Mascot">
+          </div>
+          <div>
+            <h1 class="welcome-title">Welcome back</h1>
+            <p class="welcome-sub">Book · Consult · Be Supported</p>
+          </div>
+        </div>
+
+        <div class="role-tabs">
+          <button type="button" class="tab-btn active" id="studentTab">Student</button>
+          <button type="button" class="tab-btn" id="lecturerTab">Lecturer</button>
+        </div>
+
+        <form id="loginForm">
+          <div class="field-group">
+            <label for="userId" id="userIdLabel">Student ID or email</label>
+            <input type="text" id="userId" name="userId" required>
+          </div>
+
+          <div class="field-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+          </div>
+
+          <div class="show-pass-row">
+            <input type="checkbox" id="showPassword">
+            <label for="showPassword" style="margin: 0; font-weight: 400;">Show password</label>
+          </div>
+
+          <div class="error-box" id="errorBox">
+            Example error: incorrect ID or password. Please try again.
+          </div>
+
+          <button type="submit" class="login-btn">Log in</button>
+        </form>
+
+        <p class="footer-note">After login you only see pages for your role.</p>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const studentTab = document.getElementById("studentTab");
+    const lecturerTab = document.getElementById("lecturerTab");
+    const userIdLabel = document.getElementById("userIdLabel");
+    const passwordInput = document.getElementById("password");
+    const showPassword = document.getElementById("showPassword");
+
+    studentTab.addEventListener("click", () => {
+      studentTab.classList.add("active");
+      lecturerTab.classList.remove("active");
+      userIdLabel.textContent = "Student ID or email";
+    });
+
+    lecturerTab.addEventListener("click", () => {
+      lecturerTab.classList.add("active");
+      studentTab.classList.remove("active");
+      userIdLabel.textContent = "Lecturer ID or email";
+    });
+
+    showPassword.addEventListener("change", () => {
+      passwordInput.type = showPassword.checked ? "text" : "password";
+    });
+  </script>
+</body>
+</html>
