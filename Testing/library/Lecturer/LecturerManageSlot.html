@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consultly — Manage slots</title>
+  <style>
+    :root {
+      --navy: #0f1738;
+      --navy-2: #242e57;
+      --navy-pill: #2c355c;
+      --surface: #ffffff;
+      --soft-tint: #f4f5fb;
+      --lavender-panel: #ecebf9;
+      --text: #0f172a;
+      --muted: #5a637a;
+      --line: #e4e7f1;
+      --red: #a6261d;
+      --green-bg: #dcf4e4;
+      --green-tx: #1c6b3b;
+      --yellow-bg: #fff2be;
+      --yellow-tx: #7b5904;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--navy);
+      min-height: 100vh;
+      color: var(--text);
+    }
+
+    .page-frame {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--navy);
+      padding: 0 22px 0;
+    }
+
+    /* Top bar */
+    .topbar {
+      min-height: 64px;
+      padding: 8px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #eef1fc;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #f5f6fc;
+      color: var(--navy);
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .nav-stack {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-row-main {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .nav-item {
+      text-decoration: none;
+      color: #dce1f5;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      transition: background 0.15s ease;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-item.active {
+      background: var(--navy-pill);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.85rem;
+    }
+
+    .notif-trigger {
+      background: transparent;
+      border: none;
+      color: #eef1fc;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .notif-count {
+      background: #f7df81;
+      color: #272107;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .profile-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    .profile-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #d8ddf2;
+      color: var(--navy);
+      display: grid;
+      place-items: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    /* Full-width web canvas */
+    .canvas-card {
+      flex: 1;
+      width: 100%;
+      background: var(--surface);
+      border-radius: 18px 18px 0 0;
+      padding: 32px 38px 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-heading {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #0b132b;
+      margin-bottom: 20px;
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 0.78fr;
+      gap: 24px;
+      align-items: start;
+      flex: 1;
+    }
+
+    .left-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .form-card {
+      background: var(--soft-tint);
+      border-radius: 18px;
+      padding: 20px 22px;
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 14px;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .three-col .field-group,
+    .two-col .field-group {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .field-input,
+    .field-select {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #d7dce8;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      color: #0f172a;
+      outline: none;
+    }
+
+    .field-input:focus,
+    .field-select:focus {
+      border-color: var(--navy-2);
+    }
+
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: #1e293b;
+      cursor: pointer;
+    }
+
+    .radio-option input {
+      accent-color: var(--navy-2);
+      cursor: pointer;
+    }
+
+    .btn-primary-pill {
+      background: var(--navy-2);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-primary-pill:hover {
+      opacity: 0.92;
+    }
+
+    .status-note {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--navy-2);
+      min-height: 18px;
+    }
+
+    /* Right column: My slots */
+    .my-slots-panel {
+      background: var(--lavender-panel);
+      border-radius: 20px;
+      padding: 20px 20px 22px;
+    }
+
+    .my-slots-heading {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 14px;
+    }
+
+    .slot-items {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .slot-item-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 56, 0.04);
+    }
+
+    .slot-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .slot-time-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .badge-booked {
+      background: var(--yellow-bg);
+      color: var(--yellow-tx);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .badge-available {
+      background: var(--green-bg);
+      color: var(--green-tx);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .slot-mode-text {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .slot-locked-note {
+      font-size: 0.78rem;
+      color: #475569;
+    }
+
+    .slot-btn-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-edit-pill {
+      background: #ffffff;
+      color: var(--navy-2);
+      border: 1.4px solid var(--navy-2);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-remove-pill {
+      background: #ffffff;
+      color: var(--red);
+      border: 1.4px solid var(--red);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Bottom Dock */
+    .bottom-dock-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: auto;
+      padding-top: 22px;
+    }
+
+    .bottom-dock {
+      background: var(--navy);
+      padding: 12px 20px 14px;
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dock-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: #1c223b;
+      transition: transform 0.14s ease;
+    }
+
+    .dock-circle:hover {
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 980px) {
+      .slots-grid,
+      .three-col,
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+      .page-frame {
+        padding: 0 12px 0;
+      }
+      .canvas-card {
+        padding: 24px 18px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-frame">
+    <header class="topbar">
+      <a class="brand" href="#">
+        <span class="brand-icon">C</span>
+        <span>Consultly</span>
+      </a>
+
+      <nav class="nav-stack" aria-label="Lecturer navigation">
+        <div class="nav-row-main">
+          <a class="nav-item" href="#">Requests (3)</a>
+          <a class="nav-item" href="#">Upcoming</a>
+          <a class="nav-item active" href="#">Manage slots</a>
+          <a class="nav-item" href="#">Unavailability</a>
+          <a class="nav-item" href="#">History & feedback</a>
+          <a class="nav-item" href="#">Profile</a>
+        </div>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="notif-trigger" type="button">
+          <span>Notifications</span>
+          <span class="notif-count">2</span>
+        </button>
+        <div class="profile-trigger">
+          <span class="profile-avatar">L</span>
+          <span>Lecturer ▾</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="canvas-card">
+      <h1 class="page-heading">Manage slots</h1>
+
+      <div class="slots-grid">
+        <div class="left-stack">
+          <!-- Create a slot -->
+          <section class="form-card" aria-labelledby="createSlotTitle">
+            <h2 class="card-title" id="createSlotTitle">Create a slot</h2>
+
+            <form id="createSlotForm">
+              <div class="three-col">
+                <div class="field-group">
+                  <label class="field-label" for="slotDate">Date</label>
+                  <input class="field-input" id="slotDate" type="text" value="Wed 9 Dec" required />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="slotStart">Start</label>
+                  <input class="field-input" id="slotStart" type="text" value="2:00 PM" required />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="slotEnd">End</label>
+                  <input class="field-input" id="slotEnd" type="text" value="2:30 PM" required />
+                </div>
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">Type *</span>
+                <div class="radio-group">
+                  <label class="radio-option">
+                    <input type="radio" name="slotType" value="Face-to-face" checked />
+                    <span>Face-to-face (uses your office: Block B, Level 3, Room 304)</span>
+                  </label>
+                  <label class="radio-option">
+                    <input type="radio" name="slotType" value="Online" />
+                    <span>Online (meeting link required)</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="meetingLink">Meeting link (online only)</label>
+                <input class="field-input" id="meetingLink" type="text" placeholder="https://" />
+              </div>
+
+              <button class="btn-primary-pill" type="submit">Create slot</button>
+              <div class="status-note" id="createSlotFeedback"></div>
+            </form>
+          </section>
+
+          <!-- Publish for the semester -->
+          <section class="form-card" aria-labelledby="publishSemTitle">
+            <h2 class="card-title" id="publishSemTitle">Publish for the semester</h2>
+
+            <form id="publishSemesterForm">
+              <div class="two-col">
+                <div class="field-group">
+                  <label class="field-label" for="semFrom">From</label>
+                  <input class="field-input" id="semFrom" type="text" value="14 Dec 2026" required />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="semTo">To</label>
+                  <input class="field-input" id="semTo" type="text" value="3 Apr 2027" required />
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="repeatDay">Repeat on</label>
+                <select class="field-select" id="repeatDay">
+                  <option value="Wednesdays" selected>Wednesdays</option>
+                  <option value="Mondays">Mondays</option>
+                  <option value="Tuesdays">Tuesdays</option>
+                  <option value="Thursdays">Thursdays</option>
+                  <option value="Fridays">Fridays</option>
+                </select>
+              </div>
+
+              <button class="btn-primary-pill" type="submit">Publish availability</button>
+              <div class="status-note" id="publishFeedback"></div>
+            </form>
+          </section>
+        </div>
+
+        <!-- My slots -->
+        <aside class="my-slots-panel" aria-labelledby="mySlotsTitle">
+          <h2 class="my-slots-heading" id="mySlotsTitle">My slots</h2>
+          <div class="slot-items" id="mySlotsList"></div>
+        </aside>
+      </div>
+
+      <div class="bottom-dock-wrap">
+        <div class="bottom-dock" aria-label="Quick dock">
+          <button class="dock-circle" style="background:#d9c4f7;" type="button" title="New slot" onclick="document.getElementById('slotDate').focus()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+          <button class="dock-circle" style="background:#bce6ec;" type="button" title="Slots">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="4" y="5" width="16" height="14" rx="2"></rect>
+              <line x1="4" y1="10" x2="20" y2="10"></line>
+            </svg>
+          </button>
+          <button class="dock-circle" style="background:#f5b8c8;" type="button" title="Calendar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </button>
+          <button class="dock-circle" style="background:#f7e29c;" type="button" title="Messages">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </button>
+          <button class="dock-circle" style="background:#bfe8c6;" type="button" title="Saved">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </button>
+          <button class="dock-circle" style="background:#3a436e;color:#eef1fc;" type="button" title="More">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const SLOTS_API = "http://localhost:8082/api/lecturer/slots";
+
+    let slotsData = [
+      {
+        id: 1,
+        dateTimeLabel: "Wed 2 Dec · 2:00 PM",
+        mode: "Face-to-face",
+        status: "BOOKED",
+        note: "Booked slots can't be edited or removed."
+      },
+      {
+        id: 2,
+        dateTimeLabel: "Thu 3 Dec · 10:00 AM",
+        mode: "Online",
+        status: "AVAILABLE",
+        note: ""
+      }
+    ];
+
+    function renderMySlots() {
+      const container = document.getElementById("mySlotsList");
+      container.innerHTML = slotsData.map((slot) => {
+        const isBooked = (slot.status || "").toUpperCase() === "BOOKED";
+        return `
+          <article class="slot-item-card">
+            <div class="slot-top-row">
+              <span class="slot-time-title">${slot.dateTimeLabel}</span>
+              <span class="${isBooked ? "badge-booked" : "badge-available"}">${isBooked ? "Booked" : "Available"}</span>
+            </div>
+            <p class="slot-mode-text">${slot.mode}</p>
+            ${
+              isBooked
+                ? `<p class="slot-locked-note">${slot.note || "Booked slots can't be edited or removed."}</p>`
+                : `
+                  <div class="slot-btn-row">
+                    <button class="btn-edit-pill" type="button" onclick="editSlot(${slot.id})">Edit</button>
+                    <button class="btn-remove-pill" type="button" onclick="removeSlot(${slot.id})">Remove</button>
+                  </div>
+                `
+            }
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.editSlot = function(id) {
+      const slot = slotsData.find((s) => s.id === id);
+      if (!slot || slot.status === "BOOKED") return;
+      const updatedTime = prompt("Update slot date & time:", slot.dateTimeLabel);
+      if (updatedTime && updatedTime.trim()) {
+        slot.dateTimeLabel = updatedTime.trim();
+        renderMySlots();
+        document.getElementById("createSlotFeedback").textContent = "Slot updated in list.";
+      }
+    };
+
+    window.removeSlot = function(id) {
+      const slot = slotsData.find((s) => s.id === id);
+      if (!slot || slot.status === "BOOKED") return;
+      slotsData = slotsData.filter((s) => s.id !== id);
+      renderMySlots();
+      document.getElementById("createSlotFeedback").textContent = "Available slot removed.";
+    };
+
+    document.getElementById("createSlotForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const dateVal = document.getElementById("slotDate").value.trim();
+      const startVal = document.getElementById("slotStart").value.trim();
+      const typeVal = document.querySelector('input[name="slotType"]:checked').value;
+      const linkVal = document.getElementById("meetingLink").value.trim();
+      const feedbackEl = document.getElementById("createSlotFeedback");
+
+      if (typeVal === "Online" && !linkVal) {
+        feedbackEl.textContent = "Please enter a meeting link for Online slots.";
+        return;
+      }
+
+      const newSlot = {
+        id: Date.now(),
+        dateTimeLabel: `${dateVal} · ${startVal}`,
+        mode: typeVal,
+        status: "AVAILABLE",
+        note: ""
+      };
+
+      slotsData.unshift(newSlot);
+      renderMySlots();
+      feedbackEl.textContent = `Slot added (${newSlot.dateTimeLabel} · ${newSlot.mode}).`;
+
+      try {
+        await fetch(SLOTS_API, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            date: dateVal,
+            start: startVal,
+            end: document.getElementById("slotEnd").value.trim(),
+            type: typeVal,
+            meetingLink: linkVal
+          })
+        });
+      } catch (_err) {
+        // Kekalkan kemas kini tempatan jika endpoint belum aktif
+      }
+    });
+
+    document.getElementById("publishSemesterForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fromVal = document.getElementById("semFrom").value.trim();
+      const toVal = document.getElementById("semTo").value.trim();
+      const repeatVal = document.getElementById("repeatDay").value;
+      document.getElementById("publishFeedback").textContent =
+        `Semester availability published (${repeatVal}, ${fromVal} – ${toVal}).`;
+    });
+
+    renderMySlots();
+  </script>
+</body>
+</html>
