@@ -454,24 +454,24 @@
 
       <nav class="nav-stack" aria-label="Lecturer navigation">
         <div class="nav-row-main">
-          <a class="nav-item" href="#">Requests (3)</a>
-          <a class="nav-item" href="#">Upcoming</a>
-          <a class="nav-item active" href="#">Manage slots</a>
-          <a class="nav-item" href="#">Unavailability</a>
-          <a class="nav-item" href="#">History & feedback</a>
-          <a class="nav-item" href="#">Profile</a>
+          <a class="nav-item" href="LecturerBookingRequest.html">Requests (3)</a>
+          <a class="nav-item" href="lecturerUpcomingConsultations.html">Upcoming</a>
+          <a class="nav-item active" href="LecturerManageSlot.html">Manage slots</a>
+          <a class="nav-item" href="unavailabilityLecturer.html">Unavailability</a>
+          <a class="nav-item" href="historyAndFeedbackLect.html">History &amp; feedback</a>
+          <a class="nav-item" href="profileAndOfficeLect.html">Profile</a>
         </div>
       </nav>
 
       <div class="topbar-actions">
-        <button class="notif-trigger" type="button">
+        <a class="notif-trigger" href="../notifications.html" style="text-decoration:none;">
           <span>Notifications</span>
           <span class="notif-count">2</span>
-        </button>
-        <div class="profile-trigger">
+        </a>
+        <a class="profile-trigger" href="profileAndOfficeLect.html" style="text-decoration:none;">
           <span class="profile-avatar">L</span>
           <span>Lecturer ▾</span>
-        </div>
+        </a>
       </div>
     </header>
 
@@ -578,7 +578,7 @@
               <line x1="4" y1="10" x2="20" y2="10"></line>
             </svg>
           </button>
-          <button class="dock-circle" style="background:#f5b8c8;" type="button" title="Calendar">
+          <button class="dock-circle" style="background:#f5b8c8;" type="button" title="Calendar" onclick="window.location.href='lecturerUpcomingConsultations.html'">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <rect x="3" y="4" width="18" height="18" rx="2"></rect>
               <line x1="16" y1="2" x2="16" y2="6"></line>
