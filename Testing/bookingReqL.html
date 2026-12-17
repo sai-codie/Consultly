@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consultly — Booking requests</title>
+  <style>
+    :root {
+      --navy: #0f1738;
+      --navy-2: #242e57;
+      --navy-pill: #2c355c;
+      --surface: #ffffff;
+      --soft-tint: #f4f5fb;
+      --lavender-card: #e7e7fb;
+      --amber-card: #f8e8ab;
+      --text: #0f172a;
+      --muted: #5a637a;
+      --line: #e6e9f2;
+      --red: #a6261d;
+      --green-bg: #dcf4e4;
+      --green-tx: #1c6b3b;
+      --yellow-bg: #fff2be;
+      --yellow-tx: #7b5904;
+      --clash-bg: #f8d4d8;
+      --clash-tx: #9e2a2b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--navy);
+      min-height: 100vh;
+      color: var(--text);
+    }
+
+    .page-frame {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--navy);
+      padding: 0 22px 0;
+    }
+
+    /* Top bar */
+    .topbar {
+      min-height: 64px;
+      padding: 8px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #eef1fc;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #f5f6fc;
+      color: var(--navy);
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .nav-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-row-main {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .nav-item {
+      text-decoration: none;
+      color: #dce1f5;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      transition: background 0.15s ease;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-item.active {
+      background: var(--navy-pill);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.85rem;
+    }
+
+    .notif-trigger {
+      background: transparent;
+      border: none;
+      color: #eef1fc;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .notif-count {
+      background: #f7df81;
+      color: #272107;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .profile-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    .profile-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #d8ddf2;
+      color: var(--navy);
+      display: grid;
+      place-items: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    /* Full-width web canvas */
+    .canvas-card {
+      flex: 1;
+      width: 100%;
+      background: var(--surface);
+      border-radius: 18px 18px 0 0;
+      padding: 32px 38px 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 0.78fr 1.22fr;
+      gap: 28px;
+      align-items: start;
+      flex: 1;
+    }
+
+    /* Left column: Booking requests */
+    .section-heading {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: #0b132b;
+      margin-bottom: 18px;
+    }
+
+    .request-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .request-card {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 20px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: 0 6px 18px rgba(15, 23, 56, 0.03);
+    }
+
+    .request-card:hover {
+      border-color: #b7c0de;
+    }
+
+    .request-card.selected {
+      border: 1.6px solid var(--navy-2);
+      box-shadow: 0 10px 24px rgba(15, 23, 56, 0.07);
+    }
+
+    .request-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .student-label {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .pending-badge {
+      background: var(--yellow-bg);
+      color: var(--yellow-tx);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .approved-badge {
+      background: var(--green-bg);
+      color: var(--green-tx);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .rejected-badge {
+      background: var(--clash-bg);
+      color: var(--clash-tx);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .request-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Right column: Review request */
+    .review-panel {
+      background: var(--soft-tint);
+      border-radius: 20px;
+      padding: 24px 26px;
+    }
+
+    .review-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #0b132b;
+      margin-bottom: 6px;
+    }
+
+    .review-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .slot-pill {
+      background: var(--green-bg);
+      color: var(--green-tx);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .info-box-lavender {
+      background: var(--lavender-card);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+
+    .student-profile-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .student-avatar-lg {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid #232c4d;
+      display: grid;
+      place-items: center;
+      color: #232c4d;
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    .student-name-bold {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .matric-sub {
+      font-size: 0.8rem;
+      color: #394259;
+    }
+
+    .detail-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.82rem;
+      color: #263047;
+    }
+
+    .info-box-amber {
+      background: var(--amber-card);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+
+    .box-label {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 5px;
+    }
+
+    .clash-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: #263047;
+    }
+
+    .clash-pill {
+      background: var(--clash-bg);
+      color: var(--clash-tx);
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .reason-text {
+      font-size: 0.83rem;
+      color: #263047;
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .btn-approve {
+      background: var(--navy-2);
+      color: #ffffff;
+      border: 1.5px solid var(--navy-2);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-propose {
+      background: #ffffff;
+      color: var(--navy-2);
+      border: 1.5px solid var(--navy-2);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-reject {
+      background: #ffffff;
+      color: var(--red);
+      border: 1.5px solid var(--red);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .notify-footnote {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .action-feedback {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--navy-2);
+    }
+
+    /* Bottom Dock */
+    .bottom-dock-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: auto;
+      padding-top: 20px;
+    }
+
+    .bottom-dock {
+      background: var(--navy);
+      padding: 12px 20px 14px;
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dock-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: #1c223b;
+      transition: transform 0.14s ease;
+    }
+
+    .dock-circle:hover {
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 980px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .page-frame {
+        padding: 0 12px 0;
+      }
+      .canvas-card {
+        padding: 24px 18px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-frame">
+    <header class="topbar">
+      <a class="brand" href="#">
+        <span class="brand-icon">C</span>
+        <span>Consultly</span>
+      </a>
+
+      <nav class="nav-stack" aria-label="Lecturer navigation">
+        <div class="nav-row-main">
+          <a class="nav-item active" id="navRequestsTab" href="#">Requests (3)</a>
+          <a class="nav-item" href="#">Upcoming</a>
+          <a class="nav-item" href="#">Manage slots</a>
+          <a class="nav-item" href="#">Unavailability</a>
+          <a class="nav-item" href="#">History & feedback</a>
+        </div>
+        <a class="nav-item" href="#">Profile</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="notif-trigger" type="button">
+          <span>Notifications</span>
+          <span class="notif-count">2</span>
+        </button>
+        <div class="profile-trigger">
+          <span class="profile-avatar">L</span>
+          <span>Lecturer ▾</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="canvas-card">
+      <div class="main-grid">
+        <section>
+          <h1 class="section-heading">Booking requests</h1>
+          <div class="request-list" id="requestList"></div>
+        </section>
+
+        <aside class="review-panel" id="reviewPanel">
+          <h2 class="review-title">Review request</h2>
+          <div class="review-meta-row">
+            <span id="reviewMetaText">Wed 2 Dec 2026 · 2:00–2:30 PM · Face-to-face</span>
+            <span class="slot-pill" id="slotAvailabilityBadge">Slot still available</span>
+          </div>
+
+          <div class="info-box-lavender">
+            <div class="student-profile-head">
+              <div class="student-avatar-lg" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="8" r="4"></circle>
+                  <path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"></path>
+                </svg>
+              </div>
+              <div>
+                <div class="student-name-bold" id="studentNameText">[Student name]</div>
+                <div class="matric-sub" id="studentMatricText">Matric no. [Matric no.]</div>
+              </div>
+            </div>
+            <div class="detail-lines">
+              <div id="studentProgramText">Program: [Program] · Year of study: [Year]</div>
+              <div id="studentGroupText">Class / group: [Class or group] · Subjects: [Subjects]</div>
+              <div id="studentHistoryText">Past consultations with you: 2 · Latest: Mon 23 Nov (Completed)</div>
+            </div>
+          </div>
+
+          <div class="info-box-amber">
+            <div class="box-label">Class schedule</div>
+            <div class="clash-line">
+              <span id="clashText">Wed 2:00–4:00 PM: CS201</span>
+              <span class="clash-pill" id="clashBadge">Clashes with this request</span>
+            </div>
+          </div>
+
+          <div class="info-box-lavender">
+            <div class="box-label">Reason and questions</div>
+            <p class="reason-text" id="reasonText">
+              Feedback on my project proposal. Is the scope realistic for one semester?
+            </p>
+          </div>
+
+          <div class="action-row">
+            <button class="btn-approve" id="approveBtn" type="button">Approve</button>
+            <button class="btn-propose" id="proposeBtn" type="button">Propose another time</button>
+            <button class="btn-reject" id="rejectBtn" type="button">Reject</button>
+          </div>
+
+          <p class="notify-footnote">The student is notified straight away.</p>
+          <div class="action-feedback" id="actionFeedback"></div>
+        </aside>
+      </div>
+
+      <div class="bottom-dock-wrap">
+        <div class="bottom-dock" aria-label="Quick dock">
+          <button class="dock-circle" style="background:#d9c4f7;" type="button" title="New">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+          <button class="dock-circle" style="background:#bce6ec;" type="button" title="Slots">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="4" y="5" width="16" height="14" rx="2"></rect>
+              <line x1="4" y1="10" x2="20" y2="10"></line>
+            </svg>
+          </button>
+          <button class="dock-circle" style="background:#f5b8c8;" type="button" title="Calendar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </button>
+          <button class="dock-circle" style="background:#f7e29c;" type="button" title="Messages">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </button>
+          <button class="dock-circle" style="background:#bfe8c6;" type="button" title="Saved">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </button>
+          <button class="dock-circle" style="background:#3a436e;color:#eef1fc;" type="button" title="More">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const API_BASE = "http://localhost:8082/api/lecturer/requests";
+    const LECTURER_ID = 4;
+
+    const fallbackRequests = [
+      {
+        bookingID: 101,
+        listLabel: "Student A",
+        status: "PENDING",
+        shortSchedule: "Wed 2 Dec · 2:00 PM · Face-to-face",
+        fullMeta: "Wed 2 Dec 2026 · 2:00–2:30 PM · Face-to-face",
+        slotAvailable: true,
+        studentName: "[Student name]",
+        matricNo: "[Matric no.]",
+        program: "[Program]",
+        yearOfStudy: "[Year]",
+        classGroup: "[Class or group]",
+        subjects: "[Subjects]",
+        pastCount: 2,
+        latestPast: "Mon 23 Nov (Completed)",
+        clashText: "Wed 2:00–4:00 PM: CS201",
+        hasClash: true,
+        reason: "Feedback on my project proposal. Is the scope realistic for one semester?"
+      },
+      {
+        bookingID: 102,
+        listLabel: "Student B",
+        status: "PENDING",
+        shortSchedule: "Thu 3 Dec · 10:00 AM · Online",
+        fullMeta: "Thu 3 Dec 2026 · 10:00–10:30 AM · Online",
+        slotAvailable: true,
+        studentName: "Alieya",
+        matricNo: "290102",
+        program: "B.IT Software Engineering",
+        yearOfStudy: "Year 2",
+        classGroup: "Group B",
+        subjects: "STIWK2014",
+        pastCount: 1,
+        latestPast: "Tue 17 Nov (Completed)",
+        clashText: "No conflicting class scheduled",
+        hasClash: false,
+        reason: "Clarification on ER diagram relationships and booking workflow."
+      },
+      {
+        bookingID: 103,
+        listLabel: "Student C",
+        status: "PENDING",
+        shortSchedule: "Fri 4 Dec · 3:00 PM · Face-to-face",
+        fullMeta: "Fri 4 Dec 2026 · 3:00–3:30 PM · Face-to-face",
+        slotAvailable: true,
+        studentName: "Saiyidah",
+        matricNo: "290103",
+        program: "B.IT Software Engineering",
+        yearOfStudy: "Year 2",
+        classGroup: "Group A",
+        subjects: "STIWK2014",
+        pastCount: 1,
+        latestPast: "Thu 19 Nov (Completed)",
+        clashText: "Fri 3:00–4:30 PM: Lab Session",
+        hasClash: true,
+        reason: "Review sequence diagram and milestone progress before submission."
+      }
+    ];
+
+    let requestsData = [];
+    let selectedId = null;
+
+    function badgeClassFor(status) {
+      const st = (status || "PENDING").toUpperCase();
+      if (st === "APPROVED") return "approved-badge";
+      if (st === "REJECTED") return "rejected-badge";
+      return "pending-badge";
+    }
+
+    function formatStatusText(status) {
+      const st = (status || "PENDING").toUpperCase();
+      if (st === "APPROVED") return "Approved";
+      if (st === "REJECTED") return "Rejected";
+      return "Pending";
+    }
+
+    function updateNavCount() {
+      const pendingCount = requestsData.filter((r) => (r.status || "").toUpperCase() === "PENDING").length;
+      document.getElementById("navRequestsTab").textContent = `Requests (${pendingCount})`;
+    }
+
+    function renderList() {
+      const listEl = document.getElementById("requestList");
+      listEl.innerHTML = requestsData.map((req) => {
+        const isSelected = req.bookingID === selectedId;
+        const label = req.listLabel || req.studentName;
+        return `
+          <article class="request-card ${isSelected ? "selected" : ""}" onclick="selectRequest(${req.bookingID})">
+            <div class="request-top">
+              <span class="student-label">${label}</span>
+              <span class="${badgeClassFor(req.status)}">${formatStatusText(req.status)}</span>
+            </div>
+            <p class="request-sub">${req.shortSchedule}</p>
+          </article>
+        `;
+      }).join("");
+      updateNavCount();
+    }
+
+    function renderDetail() {
+      const item = requestsData.find((r) => r.bookingID === selectedId) || requestsData[0];
+      if (!item) return;
+
+      document.getElementById("reviewMetaText").textContent = item.fullMeta;
+      const slotBadge = document.getElementById("slotAvailabilityBadge");
+      slotBadge.textContent = item.slotAvailable ? "Slot still available" : "Slot reserved";
+
+      document.getElementById("studentNameText").textContent = item.studentName;
+      document.getElementById("studentMatricText").textContent = `Matric no. ${item.matricNo}`;
+      document.getElementById("studentProgramText").textContent =
+        `Program: ${item.program} · Year of study: ${item.yearOfStudy}`;
+      document.getElementById("studentGroupText").textContent =
+        `Class / group: ${item.classGroup} · Subjects: ${item.subjects}`;
+      document.getElementById("studentHistoryText").textContent =
+        `Past consultations with you: ${item.pastCount} · Latest: ${item.latestPast}`;
+
+      document.getElementById("clashText").textContent = item.clashText;
+      const clashBadge = document.getElementById("clashBadge");
+      clashBadge.style.display = item.hasClash ? "inline-block" : "none";
+
+      document.getElementById("reasonText").textContent = item.reason;
+      document.getElementById("actionFeedback").textContent = "";
+    }
+
+    window.selectRequest = function(bookingId) {
+      selectedId = bookingId;
+      renderList();
+      renderDetail();
+    };
+
+    async function sendDecision(decision, proposedNote = "") {
+      const item = requestsData.find((r) => r.bookingID === selectedId);
+      if (!item) return;
+
+      const feedbackEl = document.getElementById("actionFeedback");
+      const formData = new URLSearchParams();
+      formData.append("bookingId", String(item.bookingID));
+      formData.append("decision", decision);
+      if (proposedNote) {
+        formData.append("note", proposedNote);
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/decision`, {
+          method: "POST",
+          body: formData
+        });
+        if (!res.ok) throw new Error("Server error");
+        const data = await res.json();
+        if (decision === "APPROVE") item.status = "APPROVED";
+        if (decision === "REJECT") item.status = "REJECTED";
+        feedbackEl.textContent = data.message || `Updated (${decision}). Student notified.`;
+        renderList();
+      } catch (_err) {
+        if (decision === "APPROVE") {
+          item.status = "APPROVED";
+          feedbackEl.textContent = "Approved locally. Start LecturerRequestServer on port 8082 to save to MySQL.";
+        } else if (decision === "REJECT") {
+          item.status = "REJECTED";
+          feedbackEl.textContent = "Rejected locally. Start LecturerRequestServer on port 8082 to save to MySQL.";
+        } else {
+          feedbackEl.textContent = `Proposed time: ${proposedNote} (local preview).`;
+        }
+        renderList();
+      }
+    }
+
+    document.getElementById("approveBtn").addEventListener("click", () => {
+      sendDecision("APPROVE");
+    });
+
+    document.getElementById("proposeBtn").addEventListener("click", () => {
+      const suggested = prompt("Enter proposed date & time (e.g. Thu 3 Dec · 2:30 PM):");
+      if (suggested && suggested.trim()) {
+        sendDecision("PROPOSE", suggested.trim());
+      }
+    });
+
+    document.getElementById("rejectBtn").addEventListener("click", () => {
+      const note = prompt("Optional reason for rejecting this request:") || "";
+      sendDecision("REJECT", note.trim());
+    });
+
+    async function loadRequests() {
+      requestsData = fallbackRequests;
+      selectedId = requestsData[0].bookingID;
+      renderList();
+      renderDetail();
+
+      try {
+        const res = await fetch(`${API_BASE}?lecturerId=${LECTURER_ID}`);
+        if (res.ok) {
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows.length > 0) {
+            requestsData = rows;
+            selectedId = requestsData[0].bookingID;
+            renderList();
+            renderDetail();
+          }
+        }
+      } catch (_err) {
+        // Kekalkan fallbackRequests bila server belum jalan
+      }
+    }
+
+    loadRequests();
+  </script>
+</body>
+</html>
