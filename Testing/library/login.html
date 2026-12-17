@@ -181,6 +181,7 @@
 
     /* Kotak mesej ralat */
     .error-box {
+      display: none;
       background-color: #FCE4E2;
       border: 1px solid #C16E69;
       color: #C16E69;
@@ -267,6 +268,8 @@
         </div>
 
         <form id="loginForm">
+          <input type="hidden" id="roleInput" name="role" value="STUDENT">
+
           <div class="field-group">
             <label for="userId" id="userIdLabel">Student ID or email</label>
             <input type="text" id="userId" name="userId" required>
@@ -282,9 +285,7 @@
             <label for="showPassword" style="margin: 0; font-weight: 400;">Show password</label>
           </div>
 
-          <div class="error-box" id="errorBox">
-            Example error: incorrect ID or password. Please try again.
-          </div>
+          <div class="error-box" id="errorBox"></div>
 
           <button type="submit" class="login-btn">Log in</button>
         </form>
@@ -298,23 +299,53 @@
     const studentTab = document.getElementById("studentTab");
     const lecturerTab = document.getElementById("lecturerTab");
     const userIdLabel = document.getElementById("userIdLabel");
+    const roleInput = document.getElementById("roleInput");
     const passwordInput = document.getElementById("password");
     const showPassword = document.getElementById("showPassword");
+    const loginForm = document.getElementById("loginForm");
+    const errorBox = document.getElementById("errorBox");
 
     studentTab.addEventListener("click", () => {
       studentTab.classList.add("active");
       lecturerTab.classList.remove("active");
       userIdLabel.textContent = "Student ID or email";
+      roleInput.value = "STUDENT";
+      errorBox.style.display = "none";
     });
 
     lecturerTab.addEventListener("click", () => {
       lecturerTab.classList.add("active");
       studentTab.classList.remove("active");
       userIdLabel.textContent = "Lecturer ID or email";
+      roleInput.value = "LECTURER";
+      errorBox.style.display = "none";
     });
 
     showPassword.addEventListener("change", () => {
       passwordInput.type = showPassword.checked ? "text" : "password";
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      errorBox.style.display = "none";
+
+      fetch("login.php", {
+        method: "POST",
+        body: new FormData(loginForm)
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === "success") {
+          window.location.href = data.redirect;
+        } else {
+          errorBox.textContent = data.message;
+          errorBox.style.display = "block";
+        }
+      })
+      .catch(() => {
+        errorBox.textContent = "Unable to connect to server. Please check XAMPP.";
+        errorBox.style.display = "block";
+      });
     });
   </script>
 </body>
