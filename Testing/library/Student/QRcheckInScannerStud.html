@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consultly - Scan to check in</title>
+  <!-- Google Fonts: Nunito & Quicksand for soft, rounded typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Global rounded font family */
+    body,
+    h1, h2, h3, h4, h5, h6,
+    button, a, span, p, input, select, textarea, label {
+      font-family: 'Nunito', 'Quicksand', sans-serif;
+    }
+    body {
+      background-color: #f2f3f8;
+      color: #1e2347;
+    }
+    .rounded-heading {
+      letter-spacing: -0.02em;
+    }
+    /* Custom scrollbar for clean desktop experience */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd2e6;
+      border-radius: 9999px;
+    }
+    /* Subtle animated scan line inside viewfinder */
+    @keyframes scanMove {
+      0% { top: 10%; opacity: 0.2; }
+      15% { opacity: 0.9; }
+      50% { top: 88%; opacity: 0.9; }
+      85% { opacity: 0.9; }
+      100% { top: 10%; opacity: 0.2; }
+    }
+    .scan-line {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      height: 3px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, transparent, #b8b9e6, #e0e7ff, #b8b9e6, transparent);
+      box-shadow: 0 0 12px rgba(184, 185, 230, 0.85);
+      animation: scanMove 2.2s ease-in-out infinite;
+    }
+    /* Toast notification animation */
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-anim {
+      animation: slideUpFade 0.25s ease-out forwards;
+    }
+    /* Modal pop animation */
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-anim {
+      animation: modalPop 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 overflow-x-auto bg-[#f2f3f8]">
+
+  <!-- 1. OUTER DARK NAVY FRAME (STRICT DESKTOP-FIRST, MIN 1080PX, MAX 1380PX) -->
+  <div class="w-full min-w-[1080px] max-w-[1380px] mx-auto bg-[#1e2347] rounded-[28px] p-4 shadow-2xl shrink-0">
+
+    <!-- 2. SINGLE-ROW TOP NAVIGATION BAR (ZERO OVERLAP, FLEX-NOWRAP) -->
+    <header class="w-full bg-[#1e2347] px-5 pt-1.5 pb-4 flex items-center justify-between flex-nowrap whitespace-nowrap gap-6 text-white relative z-30">
+      <!-- Left: Owl Mascot SVG Logo + Single "Consultly" Wordmark -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-full bg-[#333963] flex items-center justify-center border border-white/10 shadow-inner">
+          <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Consultly Owl Logo">
+            <circle cx="32" cy="34" r="22" fill="#e8ecff"/>
+            <path d="M16 20L22 10L28 18H36L42 10L48 20L46 26H18L16 20Z" fill="#4f5796"/>
+            <path d="M32 8L49 15L32 22L15 15L32 8Z" fill="#1e2347"/>
+            <circle cx="24" cy="32" r="8" fill="#ffffff" stroke="#1e2347" stroke-width="2.5"/>
+            <circle cx="40" cy="32" r="8" fill="#ffffff" stroke="#1e2347" stroke-width="2.5"/>
+            <circle cx="25" cy="32" r="3.5" fill="#1e2347"/>
+            <circle cx="39" cy="32" r="3.5" fill="#1e2347"/>
+            <circle cx="26.2" cy="30.8" r="1.2" fill="#ffffff"/>
+            <circle cx="40.2" cy="30.8" r="1.2" fill="#ffffff"/>
+            <path d="M29 38L32 43L35 38H29Z" fill="#f5a623"/>
+            <path d="M18 46C22 42 42 42 46 46C43 52 38 55 32 55C26 55 21 52 18 46Z" fill="#3a4278"/>
+          </svg>
+        </div>
+        <span class="rounded-heading text-[21px] font-extrabold tracking-[-0.02em] whitespace-nowrap">Consultly</span>
+      </div>
+
+      <!-- Center: Navigation Links (Single Row, Compact Gap) -->
+      <nav id="top-nav" class="flex items-center flex-nowrap gap-2 whitespace-nowrap shrink-0">
+        <a href="index.html" onclick="handleNavClick(this, 'Home'); return false;" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-4 py-1.5 rounded-full transition shrink-0 whitespace-nowrap">
+          Home
+        </a>
+        <a href="request-consultation.html" onclick="handleNavClick(this, 'Find a lecturer'); return false;" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-4 py-1.5 rounded-full transition shrink-0 whitespace-nowrap">
+          Find a lecturer
+        </a>
+        <a href="my-bookings.html" onclick="handleNavClick(this, 'My bookings'); return false;" class="nav-link text-[13.5px] font-bold text-white bg-[#434866] px-4 py-1.5 rounded-full shadow-sm transition shrink-0 whitespace-nowrap">
+          My bookings
+        </a>
+        <a href="profile-schedule.html" onclick="handleNavClick(this, 'Profile & schedule'); return false;" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-4 py-1.5 rounded-full transition shrink-0 whitespace-nowrap">
+          Profile &amp; schedule
+        </a>
+        <a href="#" onclick="handleNavClick(this, 'History'); return false;" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-4 py-1.5 rounded-full transition shrink-0 whitespace-nowrap">
+          History
+        </a>
+      </nav>
+
+      <!-- Right: Plain White Notifications + Pale Yellow Badge + Student Dropdown -->
+      <div class="flex items-center flex-nowrap gap-5 shrink-0 whitespace-nowrap">
+        <button type="button" onclick="showToast('You have 2 unread notifications')" class="flex items-center gap-2 text-[13.5px] font-semibold text-white/95 hover:text-white transition whitespace-nowrap">
+          <span>Notifications</span>
+          <span class="w-5 h-5 rounded-full bg-[#fef3c7] text-[#1e2347] text-[11px] font-extrabold flex items-center justify-center shadow-sm">2</span>
+        </button>
+
+        <!-- Student Dropdown Trigger -->
+        <div class="relative">
+          <button
+            type="button"
+            id="student-menu-btn"
+            onclick="toggleStudentDropdown(event)"
+            aria-expanded="false"
+            aria-haspopup="true"
+            class="flex items-center gap-2 text-[13.5px] font-semibold text-white/95 hover:text-white transition whitespace-nowrap shrink-0"
+          >
+            <span class="w-8 h-8 rounded-full bg-[#e8eaf6] text-[#1e2347] flex items-center justify-center shadow-sm shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+              </svg>
+            </span>
+            <span>Student ▾</span>
+          </button>
+
+          <!-- Student Dropdown Menu -->
+          <div
+            id="student-dropdown"
+            class="hidden absolute right-0 mt-2.5 w-52 bg-white rounded-2xl shadow-xl border border-slate-100 py-1.5 text-[#1e2347] z-50"
+          >
+            <a href="profile-schedule.html" onclick="showToast('Opening Profile & schedule...'); closeStudentDropdown(); return false;" class="block px-4 py-2 text-[13.5px] font-semibold hover:bg-[#f2f3f8] transition">
+              Profile &amp; schedule
+            </a>
+            <a href="history-feedback.html" onclick="showToast('Switching to Lecturer view...'); closeStudentDropdown(); return false;" class="block px-4 py-2 text-[13.5px] font-semibold hover:bg-[#f2f3f8] transition">
+              Switch to Lecturer view
+            </a>
+            <div class="my-1 border-t border-slate-100"></div>
+            <button type="button" onclick="showToast('Signed out of Student portal.'); closeStudentDropdown();" class="w-full text-left px-4 py-2 text-[13.5px] font-semibold text-[#b91c1c] hover:bg-[#fee2e2]/50 transition">
+              Sign out
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3. INNER MAIN CONTAINER (#f8f9fc — COMPLETELY FLAT TOP EDGE, NO NOTCH / NO CAMERA COVER) -->
+    <main class="bg-[#f8f9fc] rounded-[24px] pt-9 px-8 pb-24 relative min-h-[540px]">
+
+      <!-- 4. TWO-COLUMN MAIN CONTENT AREA -->
+      <div class="flex gap-8 items-start">
+
+        <!-- LEFT COLUMN (~65%, CENTERED SCANNER) -->
+        <section class="w-[65%] min-w-0 flex flex-col items-center text-center pt-1">
+          <!-- Heading -->
+          <h1 class="rounded-heading text-[30px] font-extrabold text-[#1e2347] tracking-[-0.02em]">Scan to check in</h1>
+
+          <!-- Subtitle -->
+          <p class="text-[14.5px] text-slate-600 mt-1.5 mb-6">
+            Point your camera at the QR code posted at your lecturer’s door.
+          </p>
+
+          <!-- Large Dark Navy Rounded Square Viewfinder (#141528, ~290x290px) -->
+          <button
+            type="button"
+            id="qr-viewfinder"
+            onclick="toggleScanLine()"
+            title="Click to toggle scanner preview"
+            class="w-[290px] h-[290px] bg-[#141528] rounded-3xl flex items-center justify-center relative shadow-lg cursor-pointer hover:brightness-110 transition focus:outline-none focus:ring-4 focus:ring-[#b8b9e6]/40"
+          >
+            <!-- Inner Lavender Rounded-2xl Border Frame (#b8b9e6, ~220x220px) -->
+            <div class="w-[220px] h-[220px] rounded-2xl border-[3px] border-[#b8b9e6] relative overflow-hidden flex items-center justify-center">
+              <!-- Animated Scan Line (toggled on click) -->
+              <div id="scan-line" class="scan-line hidden"></div>
+              <span id="scan-hint" class="hidden text-[12px] font-semibold text-[#b8b9e6]/90 bg-[#141528]/80 px-3 py-1 rounded-full">
+                Scanning...
+              </span>
+            </div>
+          </button>
+
+          <!-- Status Pill (hidden until user checks in) -->
+          <div id="checkin-status" class="hidden mt-4 inline-flex items-center gap-2 bg-[#dcfce7] text-[#166534] text-[13.5px] font-bold px-4 py-1.5 rounded-full border border-[#86efac]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span id="checkin-status-text">Checked in at Room 304</span>
+          </div>
+
+          <!-- Two Pill Buttons Side by Side -->
+          <div class="flex items-center justify-center gap-3 mt-6">
+            <button
+              type="button"
+              onclick="openManualModal()"
+              class="bg-white border-[1.5px] border-[#3b428c] hover:bg-[#3b428c]/5 text-[#3b428c] text-[14px] font-bold px-6 py-2.5 rounded-full transition"
+            >
+              Enter code manually
+            </button>
+            <button
+              type="button"
+              id="btn-checkin-no-qr"
+              onclick="checkInWithoutQR()"
+              class="bg-[#3b428c] hover:bg-[#2f3573] text-white text-[14px] font-bold px-6 py-2.5 rounded-full transition shadow-sm"
+            >
+              Check in without QR
+            </button>
+          </div>
+
+          <!-- Helper Caption Below Buttons -->
+          <p class="text-[13px] text-slate-600 mt-4">
+            Camera blocked? Allow access in your browser settings, or check in manually.
+          </p>
+        </section>
+
+        <!-- RIGHT COLUMN (~35%, SOFT LAVENDER PANEL #e8e6f8) -->
+        <aside class="w-[35%] shrink-0 bg-[#e8e6f8] rounded-3xl p-5 flex flex-col gap-3.5">
+
+          <!-- Card 1: Booking Summary (White) -->
+          <article class="bg-white rounded-2xl p-4 shadow-xs">
+            <h2 class="text-[15.5px] font-extrabold text-[#1e2347]">Dr. Aisha Rahman</h2>
+            <p class="text-[13.5px] text-slate-600 mt-1">Wed 2 Dec · 11:00 AM · Block B, Room 304</p>
+            <p class="text-[13px] italic text-slate-500 mt-2 leading-relaxed">
+              Check-in is open 10:45–11:15 AM for your approved booking
+            </p>
+          </article>
+
+          <!-- Card 2: Success Example (Soft Green #dcfce7) -->
+          <article class="bg-[#dcfce7] rounded-2xl p-4">
+            <h3 class="text-[14.5px] font-extrabold text-[#166534]">Success example</h3>
+            <p class="text-[13.5px] text-[#14532d] mt-1 leading-relaxed">
+              Checked in at 10:52 AM. Your lecturer can see you have arrived.
+            </p>
+          </article>
+
+          <!-- Card 3: Error Example (Soft Peach/Red #fee2e2) -->
+          <article class="bg-[#fee2e2] rounded-2xl p-4">
+            <h3 class="text-[14.5px] font-extrabold text-[#991b1b]">Error example</h3>
+            <p class="text-[13.5px] text-[#7f1d1d] mt-1 leading-relaxed">
+              This QR code is for a different room. Please scan the code at Room 304.
+            </p>
+          </article>
+
+        </aside>
+
+      </div>
+
+      <!-- 5. BOTTOM FLOATING DOCK (7 PASTEL CIRCULAR ICON BUTTONS) -->
+      <div class="bg-[#1e2347] rounded-t-[26px] px-5 py-3 flex items-center gap-3 absolute bottom-0 left-1/2 -translate-x-1/2 shadow-[0_-6px_24px_rgba(30,35,71,0.18)]">
+        <!-- 1. Magnifying glass -->
+        <button type="button" onclick="dockAction(this, 'Search lecturers')" title="Search" class="dock-btn w-10 h-10 rounded-full bg-[#dedaf7] hover:scale-105 text-[#1e2347] flex items-center justify-center transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </button>
+        <!-- 2. Chat / note -->
+        <button type="button" onclick="dockAction(this, 'Messages / notes')" title="Messages" class="dock-btn w-10 h-10 rounded-full bg-[#d1e9f6] hover:scale-105 text-[#1e2347] flex items-center justify-center transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+        </button>
+        <!-- 3. Menu lines -->
+        <button type="button" onclick="dockAction(this, 'Browse list')" title="Menu" class="dock-btn w-10 h-10 rounded-full bg-[#f7d9e3] hover:scale-105 text-[#1e2347] flex items-center justify-center transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <!-- 4. Calendar -->
+        <button type="button" onclick="dockAction(this, 'Consultation calendar')" title="Calendar" class="dock-btn w-10 h-10 rounded-full bg-[#fcf0bd] hover:scale-105 text-[#1e2347] flex items-center justify-center transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        </button>
+        <!-- 5. Chat bubble / document -->
+        <button type="button" onclick="dockAction(this, 'Notes & drafts')" title="Notes" class="dock-btn w-10 h-10 rounded-full bg-[#e0d9f6] hover:scale-105 text-[#1e2347] flex items-center justify-center transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        </button>
+        <!-- 6. Star -->
+        <button type="button" onclick="dockAction(this, 'Starred lecturers')" title="Star" class="dock-btn w-10 h-10 rounded-full bg-[#d7f2dc] hover:scale-105 text-[#1e2347] flex items-center justify-center transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+        </button>
+        <!-- 7. Plus -->
+        <button type="button" onclick="dockAction(this, 'Quick add booking')" title="Add" class="dock-btn w-10 h-10 rounded-full bg-[#3a3e5e] hover:bg-[#494e75] hover:scale-105 text-white flex items-center justify-center transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- MANUAL ROOM CODE MODAL -->
+  <div id="manual-modal" class="hidden fixed inset-0 z-50 bg-[#1e2347]/50 backdrop-blur-[2px] flex items-center justify-center p-4" onclick="closeManualModalOnBackdrop(event)">
+    <div class="modal-anim bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="rounded-heading text-[20px] font-extrabold text-[#1e2347]">Enter room code</h2>
+        <button type="button" onclick="closeManualModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center transition" aria-label="Close modal">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="text-[13.5px] text-slate-600 mb-4">
+        Enter the room code posted on Dr. Aisha Rahman’s door (hint: <strong class="text-[#1e2347]">304</strong>).
+      </p>
+      <form onsubmit="submitManualCode(event)" class="flex flex-col gap-4">
+        <div>
+          <label for="room-code-input" class="block text-[13px] font-bold text-[#1e2347] mb-1.5">Room code</label>
+          <input
+            id="room-code-input"
+            type="text"
+            placeholder="e.g. 304"
+            class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-[14.5px] text-[#1e2347] font-semibold outline-none focus:border-[#3b428c] focus:ring-2 focus:ring-[#3b428c]/15 transition"
+          />
+          <p id="manual-error" class="hidden text-[12.5px] font-semibold text-[#991b1b] mt-1.5"></p>
+        </div>
+        <div class="flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeManualModal()" class="bg-white border border-slate-300 hover:bg-slate-50 text-[#1e2347] text-[13.5px] font-bold px-5 py-2 rounded-full transition">
+            Cancel
+          </button>
+          <button type="submit" class="bg-[#3b428c] hover:bg-[#2f3573] text-white text-[13.5px] font-bold px-6 py-2 rounded-full transition shadow-sm">
+            Check in
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <!-- 6. VANILLA JAVASCRIPT INTERACTIVITY -->
+  <script>
+    let toastTimer;
+    let isScanning = false;
+
+    // Non-blocking floating toast notification
+    function showToast(message, variant = 'default') {
+      const container = document.getElementById('toast-container');
+      let bgClass = 'bg-[#1e2347] text-white border-white/10';
+      if (variant === 'success') bgClass = 'bg-[#166534] text-white border-[#86efac]/40';
+      if (variant === 'error') bgClass = 'bg-[#991b1b] text-white border-[#fca5a5]/40';
+
+      container.innerHTML = `
+        <div class="toast-anim ${bgClass} text-sm font-semibold px-5 py-2.5 rounded-full shadow-xl border whitespace-nowrap">
+          ${message}
+        </div>
+      `;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        container.innerHTML = '';
+      }, 3000);
+    }
+
+    // Active top nav pill switcher
+    function handleNavClick(clickedEl, label) {
+      document.querySelectorAll('#top-nav .nav-link').forEach(link => {
+        link.className = 'nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-4 py-1.5 rounded-full transition shrink-0 whitespace-nowrap';
+      });
+      clickedEl.className = 'nav-link text-[13.5px] font-bold text-white bg-[#434866] px-4 py-1.5 rounded-full shadow-sm transition shrink-0 whitespace-nowrap';
+      showToast(`Viewing ${label}`);
+    }
+
+    // Toggle subtle animated scan line inside viewfinder
+    function toggleScanLine() {
+      isScanning = !isScanning;
+      const line = document.getElementById('scan-line');
+      const hint = document.getElementById('scan-hint');
+      line.classList.toggle('hidden', !isScanning);
+      hint.classList.toggle('hidden', !isScanning);
+      showToast(isScanning ? 'Scanner active — point at Room 304 QR code.' : 'Scanner paused.');
+    }
+
+    // Mark checked-in UI state
+    function setCheckedInState(message) {
+      const badge = document.getElementById('checkin-status');
+      const text = document.getElementById('checkin-status-text');
+      const btn = document.getElementById('btn-checkin-no-qr');
+      text.textContent = message;
+      badge.classList.remove('hidden');
+      btn.textContent = 'Checked in';
+      btn.className = 'bg-[#166534] hover:bg-[#14532d] text-white text-[14px] font-bold px-6 py-2.5 rounded-full transition shadow-sm';
+    }
+
+    // Manual Room Code Modal Controls
+    function openManualModal() {
+      document.getElementById('manual-modal').classList.remove('hidden');
+      document.getElementById('manual-error').classList.add('hidden');
+      const input = document.getElementById('room-code-input');
+      input.value = '';
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeManualModal() {
+      document.getElementById('manual-modal').classList.add('hidden');
+    }
+
+    function closeManualModalOnBackdrop(event) {
+      if (event.target.id === 'manual-modal') {
+        closeManualModal();
+      }
+    }
+
+    function submitManualCode(event) {
+      event.preventDefault();
+      const input = document.getElementById('room-code-input');
+      const errorEl = document.getElementById('manual-error');
+      const code = input.value.trim();
+
+      if (!code) {
+        errorEl.textContent = 'Please enter a room code.';
+        errorEl.classList.remove('hidden');
+        input.focus();
+        return;
+      }
+
+      if (code === '304') {
+        closeManualModal();
+        setCheckedInState('Checked in at Room 304 (10:52 AM)');
+        showToast('Checked in at Room 304! Your lecturer can see you have arrived.', 'success');
+      } else {
+        errorEl.textContent = 'This code is for a different room. Please enter the code for Room 304.';
+        errorEl.classList.remove('hidden');
+        showToast('Invalid room code. Please enter code 304.', 'error');
+      }
+    }
+
+    // Check in without QR button
+    function checkInWithoutQR() {
+      setCheckedInState('Manual check-in confirmed (10:52 AM)');
+      showToast('Manual check-in sent! Dr. Aisha Rahman has been notified.', 'success');
+    }
+
+    // Student Dropdown Menu
+    function toggleStudentDropdown(event) {
+      event.stopPropagation();
+      const dropdown = document.getElementById('student-dropdown');
+      const btn = document.getElementById('student-menu-btn');
+      const isHidden = dropdown.classList.contains('hidden');
+      dropdown.classList.toggle('hidden', !isHidden);
+      btn.setAttribute('aria-expanded', String(isHidden));
+    }
+
+    function closeStudentDropdown() {
+      const dropdown = document.getElementById('student-dropdown');
+      const btn = document.getElementById('student-menu-btn');
+      if (dropdown && !dropdown.classList.contains('hidden')) {
+        dropdown.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    document.addEventListener('click', closeStudentDropdown);
+
+    // Bottom dock active ring + toast feedback
+    function dockAction(btn, label) {
+      document.querySelectorAll('.dock-btn').forEach(b => {
+        b.classList.remove('ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-[#1e2347]');
+      });
+      btn.classList.add('ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-[#1e2347]');
+      showToast(label);
+    }
+  </script>
+</body>
+</html>
