@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consultly — My bookings</title>
+  <style>
+    :root {
+      --navy: #0f1738;
+      --navy-2: #242e57;
+      --navy-pill: #2c355c;
+      --lavender-panel: #e7e7fb;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #5a637a;
+      --line: #e9ecf5;
+      --red: #a6261d;
+      --green-bg: #dcf4e4;
+      --green-tx: #1c6b3b;
+      --yellow-bg: #fff2be;
+      --yellow-tx: #7b5904;
+      --red-bg: #fadad8;
+      --red-tx: #9e2a24;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--navy);
+      min-height: 100vh;
+      color: var(--text);
+    }
+
+    .page-frame {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--navy);
+      padding: 0 22px 0;
+    }
+
+    /* Top bar */
+    .topbar {
+      height: 64px;
+      padding: 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #eef1fc;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #f5f6fc;
+      color: var(--navy);
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-item {
+      text-decoration: none;
+      color: #dce1f5;
+      font-size: 0.86rem;
+      padding: 7px 14px;
+      border-radius: 999px;
+      transition: background 0.15s ease;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-item.active {
+      background: var(--navy-pill);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.85rem;
+    }
+
+    .notif-trigger {
+      background: transparent;
+      border: none;
+      color: #eef1fc;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .notif-count {
+      background: #f7df81;
+      color: #272107;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .profile-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    .profile-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #d8ddf2;
+      color: var(--navy);
+      display: grid;
+      place-items: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    /* Full-width white container matching login screen */
+    .canvas-card {
+      flex: 1;
+      width: 100%;
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 34px 40px 28px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-heading {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: #0b132b;
+      margin-bottom: 18px;
+    }
+
+    .tabs-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      border: none;
+      background: #f2f3f8;
+      color: #111827;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--navy-2);
+      color: #ffffff;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 0.92fr;
+      gap: 28px;
+      align-items: start;
+      flex: 1;
+    }
+
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .appointment-card {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 8px 24px rgba(15, 23, 56, 0.04);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .lecturer-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .badge-APPROVED {
+      background: var(--green-bg);
+      color: var(--green-tx);
+    }
+
+    .badge-PENDING {
+      background: var(--yellow-bg);
+      color: var(--yellow-tx);
+    }
+
+    .badge-REJECTED,
+    .badge-CANCELLED {
+      background: var(--red-bg);
+      color: var(--red-tx);
+    }
+
+    .card-detail {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .card-note {
+      font-size: 0.84rem;
+      color: #364057;
+      margin-bottom: 14px;
+    }
+
+    .button-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-navy {
+      background: var(--navy-2);
+      color: #ffffff;
+      border: 1.5px solid var(--navy-2);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-ghost-navy {
+      background: #ffffff;
+      color: var(--navy-2);
+      border: 1.5px solid var(--navy-2);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-ghost-red {
+      background: #ffffff;
+      color: var(--red);
+      border: 1.5px solid var(--red);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cancel-outer {
+      background: var(--lavender-panel);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .cancel-box {
+      background: #ffffff;
+      border: 1.5px solid var(--red);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .cancel-heading {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .cancel-subtext {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .reason-box {
+      width: 100%;
+      min-height: 84px;
+      border: 1.5px solid var(--navy-2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: #0f172a;
+      resize: vertical;
+      margin-bottom: 14px;
+    }
+
+    .cancel-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .btn-solid-red {
+      background: var(--red);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .status-feedback {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--red);
+    }
+
+    /* Bottom Dock */
+    .bottom-dock-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+      padding-top: 4px;
+    }
+
+    .bottom-dock {
+      background: var(--navy);
+      padding: 12px 20px 14px;
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dock-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: #1c223b;
+      transition: transform 0.14s ease;
+    }
+
+    .dock-circle:hover {
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 920px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .page-frame {
+        padding: 0 12px 0;
+      }
+      .canvas-card {
+        padding: 24px 18px 20px;
+      }
+      .topbar {
+        height: auto;
+        padding: 14px 6px;
+        flex-wrap: wrap;
+      }
+      .bottom-dock {
+        gap: 8px;
+        padding: 10px 14px 12px;
+      }
+      .dock-circle {
+        width: 34px;
+        height: 34px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-frame">
+    <header class="topbar">
+      <a class="brand" href="#">
+        <span class="brand-icon">C</span>
+        <span>Consultly</span>
+      </a>
+
+      <nav class="nav-menu">
+        <a class="nav-item" href="#">Home</a>
+        <a class="nav-item" href="#">Find a lecturer</a>
+        <a class="nav-item active" href="#">My bookings</a>
+        <a class="nav-item" href="#">Profile & schedule</a>
+        <a class="nav-item" href="#">History</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="notif-trigger" type="button">
+          <span>Notifications</span>
+          <span class="notif-count">2</span>
+        </button>
+        <div class="profile-trigger">
+          <span class="profile-avatar">A</span>
+          <span>Student ▾</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="canvas-card">
+      <h1 class="page-heading">My bookings</h1>
+
+      <div class="tabs-row" role="tablist">
+        <button class="filter-pill active" data-filter="ALL" type="button">All</button>
+        <button class="filter-pill" data-filter="PENDING" type="button">Pending</button>
+        <button class="filter-pill" data-filter="APPROVED" type="button">Approved</button>
+        <button class="filter-pill" data-filter="PAST" type="button">Past</button>
+      </div>
+
+      <div class="main-grid">
+        <section class="cards-stack" id="bookingsContainer"></section>
+
+        <aside class="cancel-outer" id="cancelPanel">
+          <form class="cancel-box" id="cancelAppointmentForm">
+            <h2 class="cancel-heading">Cancel this appointment?</h2>
+            <p class="cancel-subtext" id="cancelTargetText">
+              Dr. Aisha Rahman · Wed 2 Dec · 11:00 AM. The lecturer is notified and the slot reopens.
+            </p>
+            <label class="field-label" for="reasonInput">Reason *</label>
+            <textarea
+              class="reason-box"
+              id="reasonInput"
+              name="reason"
+              required
+            ></textarea>
+            <div class="cancel-actions">
+              <button class="btn-solid-red" type="submit">Yes, cancel</button>
+              <button class="btn-ghost-navy" id="keepAppointmentBtn" type="button">Keep appointment</button>
+            </div>
+            <div class="status-feedback" id="cancelStatusMsg"></div>
+          </form>
+        </aside>
+      </div>
+
+      <div class="bottom-dock-wrap">
+        <div class="bottom-dock" aria-label="Quick dock">
+          <button class="dock-circle" style="background:#d9c4f7;" type="button" title="Search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+          <button class="dock-circle" style="background:#bce6ec;" type="button" title="Messages">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </button>
+          <button class="dock-circle" style="background:#f5b8c8;" type="button" title="Menu">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+          <button class="dock-circle" style="background:#f7e29c;" type="button" title="Calendar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </button>
+          <button class="dock-circle" style="background:#d8bff7;" type="button" title="Notes">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </button>
+          <button class="dock-circle" style="background:#bfe8c6;" type="button" title="Saved">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </button>
+          <button class="dock-circle" style="background:#3a436e;color:#eef1fc;" type="button" title="New booking">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:8081/api/bookings";
+    const STUDENT_ID = 1;
+
+    const sampleBookings = [
+      {
+        bookingID: 1,
+        lecturerName: "Dr. Aisha Rahman",
+        status: "APPROVED",
+        date: "2026-12-02",
+        startTime: "11:00:00",
+        location: "Face-to-face · Block B, Level 3, Room 304",
+        preparation: "Preparation from lecturer: bring your draft proposal",
+        isPast: false
+      },
+      {
+        bookingID: 2,
+        lecturerName: "Mr. Daniel Lim",
+        status: "PENDING",
+        date: "2026-12-03",
+        startTime: "10:00:00",
+        location: "Online · Awaiting lecturer decision",
+        preparation: "",
+        isPast: false
+      },
+      {
+        bookingID: 3,
+        lecturerName: "Dr. Aisha Rahman",
+        status: "REJECTED",
+        date: "2026-11-23",
+        startTime: "09:00:00",
+        location: "Lecturer note: please choose another day",
+        preparation: "",
+        isPast: true
+      }
+    ];
+
+    let bookingsData = [];
+    let activeFilter = "ALL";
+    let activeCancelItem = null;
+
+    function formatCardDateTime(dateStr, timeStr) {
+      const dt = new Date(`${dateStr}T${timeStr || "00:00:00"}`);
+      if (Number.isNaN(dt.getTime())) return `${dateStr} · ${timeStr || ""}`;
+      const d = dt.toLocaleDateString("en-GB", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+      const t = dt.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit"
+      });
+      return `${d} · ${t}`;
+    }
+
+    function formatPanelDateTime(dateStr, timeStr) {
+      const dt = new Date(`${dateStr}T${timeStr || "00:00:00"}`);
+      if (Number.isNaN(dt.getTime())) return `${dateStr} · ${timeStr || ""}`;
+      const d = dt.toLocaleDateString("en-GB", {
+        weekday: "short",
+        day: "numeric",
+        month: "short"
+      });
+      const t = dt.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit"
+      });
+      return `${d} · ${t}`;
+    }
+
+    function upperStatus(s) {
+      return (s || "").toUpperCase();
+    }
+
+    function readableStatus(s) {
+      const st = upperStatus(s);
+      if (st === "APPROVED") return "Approved";
+      if (st === "PENDING") return "Pending";
+      if (st === "REJECTED") return "Rejected";
+      if (st === "CANCELLED") return "Cancelled";
+      return s;
+    }
+
+    function setCancelTarget(item) {
+      activeCancelItem = item;
+      document.getElementById("cancelStatusMsg").textContent = "";
+      document.getElementById("cancelTargetText").textContent =
+        `${item.lecturerName} · ${formatPanelDateTime(item.date, item.startTime)}. The lecturer is notified and the slot reopens.`;
+    }
+
+    function drawBookings() {
+      const container = document.getElementById("bookingsContainer");
+      const list = bookingsData.filter((item) => {
+        const st = upperStatus(item.status);
+        if (activeFilter === "ALL") return true;
+        if (activeFilter === "PENDING") return st === "PENDING";
+        if (activeFilter === "APPROVED") return st === "APPROVED";
+        if (activeFilter === "PAST") return Boolean(item.isPast) || st === "REJECTED" || st === "CANCELLED";
+        return true;
+      });
+
+      if (!list.length) {
+        container.innerHTML = `<div class="appointment-card"><p class="card-detail">No bookings in this category.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((item) => {
+        const st = upperStatus(item.status);
+        const noteBlock = item.preparation ? `<p class="card-note">${item.preparation}</p>` : "";
+
+        let actionButtons = "";
+        if (st === "APPROVED") {
+          actionButtons = `
+            <button class="btn-navy" type="button" onclick="alert('Check-in recorded for ${item.lecturerName}')">Check in</button>
+            <button class="btn-ghost-navy" type="button" onclick="alert('Added to calendar')">Add to calendar</button>
+            <button class="btn-ghost-navy" type="button" onclick="alert('Reschedule request sent for #${item.bookingID}')">Request reschedule</button>
+            <button class="btn-ghost-red" type="button" onclick="openCancelBox(${item.bookingID})">Cancel</button>
+          `;
+        } else if (st === "PENDING") {
+          actionButtons = `
+            <button class="btn-ghost-red" type="button" onclick="openCancelBox(${item.bookingID})">Cancel request</button>
+          `;
+        } else if (st === "REJECTED" || st === "CANCELLED") {
+          actionButtons = `
+            <button class="btn-ghost-navy" type="button" onclick="alert('Redirecting to available slots...')">Find another slot</button>
+          `;
+        }
+
+        return `
+          <article class="appointment-card">
+            <div class="card-top">
+              <span class="lecturer-title">${item.lecturerName}</span>
+              <span class="badge badge-${st}">${readableStatus(st)}</span>
+            </div>
+            <p class="card-detail">${formatCardDateTime(item.date, item.startTime)} · ${item.location}</p>
+            ${noteBlock}
+            <div class="button-group">${actionButtons}</div>
+          </article>
+        `;
+      }).join("");
+
+      if (!activeCancelItem) {
+        const firstApproved = bookingsData.find((x) => upperStatus(x.status) === "APPROVED") || bookingsData[0];
+        if (firstApproved) setCancelTarget(firstApproved);
+      }
+    }
+
+    window.openCancelBox = function(id) {
+      const found = bookingsData.find((x) => x.bookingID === id);
+      if (found) {
+        setCancelTarget(found);
+        document.getElementById("reasonInput").focus();
+      }
+    };
+
+    document.querySelectorAll(".filter-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".filter-pill").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        activeFilter = pill.dataset.filter;
+        drawBookings();
+      });
+    });
+
+    document.getElementById("keepAppointmentBtn").addEventListener("click", () => {
+      document.getElementById("reasonInput").value = "";
+      document.getElementById("cancelStatusMsg").textContent = "Kept appointment.";
+    });
+
+    document.getElementById("cancelAppointmentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const reasonEl = document.getElementById("reasonInput");
+      const msgEl = document.getElementById("cancelStatusMsg");
+      const reason = reasonEl.value.trim();
+
+      if (!reason || !activeCancelItem) return;
+
+      const formData = new URLSearchParams();
+      formData.append("bookingId", String(activeCancelItem.bookingID));
+      formData.append("reason", reason);
+
+      try {
+        const res = await fetch(`${API_URL}/cancel`, {
+          method: "POST",
+          body: formData
+        });
+        const data = await res.json();
+        activeCancelItem.status = "CANCELLED";
+        activeCancelItem.cancelReason = reason;
+        reasonEl.value = "";
+        msgEl.textContent = data.message || "Appointment cancelled.";
+        drawBookings();
+      } catch (_err) {
+        activeCancelItem.status = "CANCELLED";
+        activeCancelItem.cancelReason = reason;
+        reasonEl.value = "";
+        msgEl.textContent = "Cancelled locally (start BookingServer on port 8081 to save to MySQL).";
+        drawBookings();
+      }
+    });
+
+    async function initBookings() {
+      try {
+        const res = await fetch(`${API_URL}?studentId=${STUDENT_ID}`);
+        if (res.ok) {
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows.length > 0) {
+            bookingsData = rows.map((r) => ({
+              ...r,
+              isPast: new Date(`${r.date}T${r.startTime || "00:00:00"}`) < new Date()
+            }));
+            drawBookings();
+            return;
+          }
+        }
+      } catch (_err) {
+        // Guna data contoh jika server belum hidup
+      }
+      bookingsData = sampleBookings;
+      drawBookings();
+    }
+
+    initBookings();
+  </script>
+</body>
+</html>
