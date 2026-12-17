@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consultly — Find a lecturer</title>
+  <style>
+    :root {
+      --navy: #0f1738;
+      --navy-2: #242e57;
+      --navy-pill: #2c355c;
+      --surface: #ffffff;
+      --soft-tint: #f4f5fb;
+      --lavender-card: #e7e7fb;
+      --lavender-rail: #ecebf9;
+      --amber-card: #f8e8ab;
+      --mint-card: #dff3e4;
+      --text: #0f172a;
+      --muted: #5a637a;
+      --line: #e4e7f1;
+      --green-bg: #dcf4e4;
+      --green-tx: #1c6b3b;
+      --yellow-bg: #fff2be;
+      --yellow-tx: #7b5904;
+      --red-bg: #f8d4d8;
+      --red-tx: #9e2a2b;
+      --purple-badge: #e3dcfb;
+      --purple-tx: #3f3378;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--navy);
+      min-height: 100vh;
+      color: var(--text);
+    }
+
+    .page-frame {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--navy);
+      padding: 0 22px 0;
+    }
+
+    /* Top bar */
+    .topbar {
+      min-height: 64px;
+      padding: 8px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #eef1fc;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #f5f6fc;
+      color: var(--navy);
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .nav-list {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .nav-item {
+      text-decoration: none;
+      color: #dce1f5;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      transition: background 0.15s ease;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-item.active {
+      background: var(--navy-pill);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.85rem;
+    }
+
+    .notif-trigger {
+      background: transparent;
+      border: none;
+      color: #eef1fc;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .notif-count {
+      background: #f7df81;
+      color: #272107;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .profile-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    .profile-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #d8ddf2;
+      color: var(--navy);
+      display: grid;
+      place-items: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    /* Full-width web canvas */
+    .canvas-card {
+      flex: 1;
+      width: 100%;
+      background: var(--surface);
+      border-radius: 18px 18px 0 0;
+      padding: 28px 34px 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1.72fr 0.78fr;
+      gap: 22px;
+      align-items: start;
+      flex: 1;
+    }
+
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Hero banner (slightly larger) */
+    .hero-banner {
+      background: var(--lavender-card);
+      border-radius: 20px;
+      padding: 22px 26px;
+      min-height: 146px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .mascot-box {
+      width: 146px;
+      height: 104px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid #d7d6f5;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--navy-2);
+      font-weight: 800;
+      font-size: 0.78rem;
+      gap: 4px;
+    }
+
+    .mascot-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-title {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #0b132b;
+      margin-bottom: 6px;
+    }
+
+    .hero-sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Filter bar */
+    .filter-card {
+      background: var(--soft-tint);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr 0.9fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .filter-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .filter-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .filter-input,
+    .filter-select {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #d7dce8;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      color: #0f172a;
+      outline: none;
+    }
+
+    .filter-input:focus,
+    .filter-select:focus {
+      border-color: var(--navy-2);
+    }
+
+    .btn-clear {
+      background: #ffffff;
+      color: var(--navy-2);
+      border: 1.5px solid var(--navy-2);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Slot list */
+    .slots-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .slot-card {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 6px 18px rgba(15, 23, 56, 0.03);
+    }
+
+    .slot-lecturer-line {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .slot-lecturer-name {
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .slot-time-line {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .slot-tag-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .tag-f2f {
+      background: var(--purple-badge);
+      color: var(--purple-tx);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .tag-online {
+      background: #e1eefb;
+      color: #1f4e78;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .tag-booked {
+      background: var(--yellow-bg);
+      color: var(--yellow-tx);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .btn-book {
+      background: var(--navy-2);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-waitlist {
+      background: #ffffff;
+      color: var(--navy-2);
+      border: 1.5px solid var(--navy-2);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .status-toast {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--navy-2);
+      min-height: 18px;
+    }
+
+    /* Right rail */
+    .right-rail {
+      background: var(--lavender-rail);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .rail-box-amber {
+      background: var(--amber-card);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .rail-box-mint {
+      background: var(--mint-card);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .rail-box-white {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .rail-heading {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 5px;
+    }
+
+    .rail-text {
+      font-size: 0.8rem;
+      color: #2b354d;
+      margin-bottom: 4px;
+    }
+
+    .rail-sub-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: #2b354d;
+    }
+
+    .pill-approved {
+      background: var(--green-bg);
+      color: var(--green-tx);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .rail-btn-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-take-slot {
+      background: var(--navy-2);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-no-thanks {
+      background: #ffffff;
+      color: var(--navy-2);
+      border: 1.4px solid var(--navy-2);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .guide-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .guide-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .guide-pending {
+      background: var(--yellow-bg);
+      color: var(--yellow-tx);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+    }
+
+    .guide-approved {
+      background: var(--green-bg);
+      color: var(--green-tx);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+    }
+
+    .guide-rejected {
+      background: var(--red-bg);
+      color: var(--red-tx);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+    }
+
+    /* Bottom Dock */
+    .bottom-dock-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: auto;
+      padding-top: 22px;
+    }
+
+    .bottom-dock {
+      background: var(--navy);
+      padding: 12px 20px 14px;
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dock-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: #1c223b;
+      transition: transform 0.14s ease;
+    }
+
+    .dock-circle:hover {
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 1024px) {
+      .layout-grid,
+      .filter-card {
+        grid-template-columns: 1fr;
+      }
+      .page-frame {
+        padding: 0 12px 0;
+      }
+      .canvas-card {
+        padding: 22px 16px 0;
+      }
+      .slot-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-frame">
+    <header class="topbar">
+      <a class="brand" href="#">
+        <span class="brand-icon">C</span>
+        <span>Consultly</span>
+      </a>
+
+      <nav class="nav-list" aria-label="Student navigation">
+        <a class="nav-item" href="#">Home</a>
+        <a class="nav-item active" href="#">Find a lecturer</a>
+        <a class="nav-item" href="#">My bookings</a>
+        <a class="nav-item" href="#">Profile & schedule</a>
+        <a class="nav-item" href="#">History</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="notif-trigger" type="button">
+          <span>Notifications</span>
+          <span class="notif-count">2</span>
+        </button>
+        <div class="profile-trigger">
+          <span class="profile-avatar">S</span>
+          <span>Student ▾</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="canvas-card">
+      <div class="layout-grid">
+        <div class="left-column">
+          <!-- Hero Banner -->
+          <section class="hero-banner">
+            <div class="mascot-box">
+              <img
+                id="ollieMascotImg"
+                src="ollie-mascot.png"
+                alt="Ollie mascot"
+                onerror="this.style.display='none'; document.getElementById('ollieFallback').style.display='flex';"
+              />
+              <span id="ollieFallback" style="display:none; flex-direction:column; align-items:center; gap:4px;">
+                <span>Ollie</span>
+              </span>
+            </div>
+            <div>
+              <h1 class="hero-title">Find a consultation</h1>
+              <p class="hero-sub">Ollie says: pick a lecturer, choose a slot, then send your request.</p>
+            </div>
+          </section>
+
+          <!-- Filter Bar -->
+          <section class="filter-card" aria-label="Filter consultation slots">
+            <div class="filter-field">
+              <label class="filter-label" for="searchLecturer">Lecturer name</label>
+              <input class="filter-input" id="searchLecturer" type="text" placeholder="Search by name" />
+            </div>
+
+            <div class="filter-field">
+              <label class="filter-label" for="filterDate">Date</label>
+              <select class="filter-select" id="filterDate">
+                <option value="ALL" selected>Any date</option>
+                <option value="Wed 2 Dec 2026">Wed 2 Dec 2026</option>
+                <option value="Thu 3 Dec 2026">Thu 3 Dec 2026</option>
+                <option value="Fri 4 Dec 2026">Fri 4 Dec 2026</option>
+              </select>
+            </div>
+
+            <div class="filter-field">
+              <label class="filter-label" for="filterType">Type</label>
+              <select class="filter-select" id="filterType">
+                <option value="ALL" selected>All types</option>
+                <option value="Face-to-face">Face-to-face</option>
+                <option value="Online">Online</option>
+              </select>
+            </div>
+
+            <button class="btn-clear" id="clearFiltersBtn" type="button">Clear filters</button>
+          </section>
+
+          <div class="status-toast" id="slotFeedback"></div>
+
+          <!-- Slot Cards -->
+          <section class="slots-list" id="slotsContainer"></section>
+        </div>
+
+        <!-- Right Sidebar -->
+        <aside class="right-rail">
+          <div class="rail-box-amber">
+            <h2 class="rail-heading">Next appointment</h2>
+            <p class="rail-text">Wed 2 Dec · 11:00 AM</p>
+            <div class="rail-sub-row">
+              <span>Dr. Aisha Rahman</span>
+              <span class="pill-approved">Approved</span>
+            </div>
+          </div>
+
+          <div class="rail-box-mint" id="openSlotBox">
+            <h2 class="rail-heading" style="color:#1b6b3b;">A slot opened up</h2>
+            <p class="rail-text" style="color:#1e5635;">Mr. Daniel Lim · Fri 4 Dec · 3:00 PM</p>
+            <div class="rail-btn-row">
+              <button class="btn-take-slot" id="takeSlotBtn" type="button">Take slot</button>
+              <button class="btn-no-thanks" id="noThanksBtn" type="button">No thanks</button>
+            </div>
+          </div>
+
+          <div class="rail-box-white">
+            <h2 class="rail-heading">Status guide</h2>
+            <div class="guide-list">
+              <div class="guide-item">
+                <span class="guide-pending">Pending</span>
+                <span>waiting for the lecturer</span>
+              </div>
+              <div class="guide-item">
+                <span class="guide-approved">Approved</span>
+                <span>confirmed</span>
+              </div>
+              <div class="guide-item">
+                <span class="guide-rejected">Rejected</span>
+                <span>choose another slot</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="bottom-dock-wrap">
+        <div class="bottom-dock" aria-label="Quick dock">
+          <button class="dock-circle" style="background:#d9c4f7;" type="button" title="Search" onclick="document.getElementById('searchLecturer').focus()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+            </svg>
+          </button>
+          <button class="dock-circle" style="background:#bce6ec;" type="button" title="Chat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </button>
+          <button class="dock-circle" style="background:#f5b8c8;" type="button" title="Bookings">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="8" y1="6" x2="20" y2="6"></line>
+              <line x1="8" y1="12" x2="20" y2="12"></line>
+              <line x1="8" y1="18" x2="20" y2="18"></line>
+              <circle cx="4" cy="6" r="1"></circle>
+              <circle cx="4" cy="12" r="1"></circle>
+              <circle cx="4" cy="18" r="1"></circle>
+            </svg>
+          </button>
+          <button class="dock-circle" style="background:#f7e29c;" type="button" title="Schedule">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </button>
+          <button class="dock-circle" style="background:#e3c2f7;" type="button" title="Notes">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </button>
+          <button class="dock-circle" style="background:#bfe8c6;" type="button" title="Favorites">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </button>
+          <button class="dock-circle" style="background:#3a436e;color:#eef1fc;" type="button" title="More">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const slotsCatalog = [
+      {
+        id: 1,
+        lecturer: "Dr. Aisha Rahman",
+        department: "Computing",
+        dateLabel: "Wed 2 Dec 2026",
+        timeRange: "2:00–2:30 PM",
+        type: "Face-to-face",
+        locationOrNote: "Block B, Level 3, Room 304",
+        state: "AVAILABLE"
+      },
+      {
+        id: 2,
+        lecturer: "Dr. Aisha Rahman",
+        department: "Computing",
+        dateLabel: "Thu 3 Dec 2026",
+        timeRange: "10:00–10:30 AM",
+        type: "Online",
+        locationOrNote: "Link shown after approval",
+        state: "AVAILABLE"
+      },
+      {
+        id: 3,
+        lecturer: "Mr. Daniel Lim",
+        department: "Computing",
+        dateLabel: "Fri 4 Dec 2026",
+        timeRange: "3:00–3:30 PM",
+        type: "Face-to-face",
+        locationOrNote: "2 students waiting",
+        state: "FULL"
+      }
+    ];
+
+    function renderSlots() {
+      const nameQuery = document.getElementById("searchLecturer").value.trim().toLowerCase();
+      const dateQuery = document.getElementById("filterDate").value;
+      const typeQuery = document.getElementById("filterType").value;
+      const container = document.getElementById("slotsContainer");
+
+      const filtered = slotsCatalog.filter((item) => {
+        const matchName = !nameQuery || item.lecturer.toLowerCase().includes(nameQuery);
+        const matchDate = dateQuery === "ALL" || item.dateLabel === dateQuery;
+        const matchType = typeQuery === "ALL" || item.type === typeQuery;
+        return matchName && matchDate && matchType;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="slot-card"><p class="slot-time-line">No consultation slots match your filter.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((slot) => {
+        const isFull = slot.state === "FULL";
+        const typeBadgeClass = slot.type === "Online" ? "tag-online" : "tag-f2f";
+        return `
+          <article class="slot-card">
+            <div>
+              <div class="slot-lecturer-line">
+                <span class="slot-lecturer-name">${slot.lecturer}</span> · ${slot.department}
+              </div>
+              <p class="slot-time-line">${slot.dateLabel} · ${slot.timeRange}</p>
+              <div class="slot-tag-row">
+                <span class="${typeBadgeClass}">${slot.type}</span>
+                ${isFull ? `<span class="tag-booked">Fully booked</span>` : ""}
+                <span>${slot.locationOrNote}</span>
+              </div>
+            </div>
+            ${
+              isFull
+                ? `<button class="btn-waitlist" type="button" onclick="joinWaitlist(${slot.id})">Join waiting list</button>`
+                : `<button class="btn-book" type="button" onclick="bookSlot(${slot.id})">Book this slot</button>`
+            }
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.bookSlot = function(slotId) {
+      const slot = slotsCatalog.find((s) => s.id === slotId);
+      if (!slot) return;
+      document.getElementById("slotFeedback").textContent =
+        `Request sent for ${slot.lecturer} (${slot.dateLabel} · ${slot.timeRange}). Status: Pending.`;
+    };
+
+    window.joinWaitlist = function(slotId) {
+      const slot = slotsCatalog.find((s) => s.id === slotId);
+      if (!slot) return;
+      document.getElementById("slotFeedback").textContent =
+        `Joined waiting list for ${slot.lecturer} (${slot.dateLabel} · ${slot.timeRange}).`;
+    };
+
+    document.getElementById("searchLecturer").addEventListener("input", renderSlots);
+    document.getElementById("filterDate").addEventListener("change", renderSlots);
+    document.getElementById("filterType").addEventListener("change", renderSlots);
+
+    document.getElementById("clearFiltersBtn").addEventListener("click", () => {
+      document.getElementById("searchLecturer").value = "";
+      document.getElementById("filterDate").value = "ALL";
+      document.getElementById("filterType").value = "ALL";
+      document.getElementById("slotFeedback").textContent = "";
+      renderSlots();
+    });
+
+    document.getElementById("takeSlotBtn").addEventListener("click", () => {
+      document.getElementById("slotFeedback").textContent =
+        "Open slot claimed: Mr. Daniel Lim · Fri 4 Dec · 3:00 PM.";
+      document.getElementById("openSlotBox").style.display = "none";
+    });
+
+    document.getElementById("noThanksBtn").addEventListener("click", () => {
+      document.getElementById("openSlotBox").style.display = "none";
+    });
+
+    renderSlots();
+  </script>
+</body>
+</html>
