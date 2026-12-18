@@ -325,17 +325,35 @@
       passwordInput.type = showPassword.checked ? "text" : "password";
     });
 
-    loginForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      errorBox.style.display = "none";
+    loginForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  errorBox.style.display = "none";
 
-      const role = roleInput.value;
-      if (role === "STUDENT") {
+  const formData = new FormData(loginForm);
+
+  try {
+    const response = await fetch("login.php", {
+      method: "POST",
+      body: formData
+    });
+
+    const data = await response.json();
+
+    if (data.status === "success" || data.success) {
+      if (roleInput.value === "STUDENT") {
         window.location.href = "Student/studentDashboard.html";
-      } else if (role === "LECTURER") {
+      } else if (roleInput.value === "LECTURER") {
         window.location.href = "Lecturer/lecturerUpcomingConsultations.html";
       }
-    });
+    } else {
+      errorBox.textContent = data.message || "Invalid ID, email, or password.";
+      errorBox.style.display = "block";
+    }
+  } catch (err) {
+    errorBox.textContent = "Server connection error. Please try again.";
+    errorBox.style.display = "block";
+  }
+});
   </script>
 </body>
 </html>
