@@ -261,7 +261,7 @@
                   <button onclick="dismissCard(this, 'Thesis scope check')" title="Delete" class="w-9 h-9 rounded-full bg-[#e4e6f2] hover:bg-rose-100 hover:text-rose-600 text-[#1f2447] flex items-center justify-center transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                   </button>
-                 <button onclick="addToCalendar('Thesis scope check', '20261209', '100000', '103000', 'Online', 'Dr. Aisha Rahman')" class="w-9 h-9 rounded-full bg-[#1f2447] hover:bg-[#2c3363] text-white flex items-center justify-center transition">
+                  <button onclick="showToast('Added to calendar')" class="w-9 h-9 rounded-full bg-[#1f2447] hover:bg-[#2c3363] text-white flex items-center justify-center transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                   </button>
                 </div>
@@ -553,21 +553,6 @@
       closeModal();
       showToast(`Added "${title}" to your consultations`);
     }
-    function addToCalendar(title, date, start, end, location, lecturer) {
-  const ok = confirm("Add this consultation to your external calendar? (Downloads .ics file)");
-  if (!ok) return;
-
-  const params = new URLSearchParams({
-    title: `Consultly: ${title}`,
-    date: date,       // Contoh: '20261209'
-    start: start,     // Contoh: '100000'
-    end: end,         // Contoh: '103000'
-    location: location,
-    desc: `Consultation with ${lecturer}`
-  });
-
-  window.location.href = `../export_calendar.php?${params.toString()}`;
-}
   </script>
 </body>
 </html>
