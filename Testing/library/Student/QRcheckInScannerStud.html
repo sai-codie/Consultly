@@ -101,29 +101,29 @@
 
       <!-- Center: Navigation Links (Single Row, Compact Gap) -->
       <nav id="top-nav" class="flex items-center flex-nowrap gap-2 whitespace-nowrap shrink-0">
-        <a href="index.html" onclick="handleNavClick(this, 'Home'); return false;" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-4 py-1.5 rounded-full transition shrink-0 whitespace-nowrap">
+        <a href="homeStudent.html" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-4 py-1.5 rounded-full transition shrink-0 whitespace-nowrap">
           Home
         </a>
-        <a href="request-consultation.html" onclick="handleNavClick(this, 'Find a lecturer'); return false;" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-4 py-1.5 rounded-full transition shrink-0 whitespace-nowrap">
+        <a href="findLecturer.html" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-4 py-1.5 rounded-full transition shrink-0 whitespace-nowrap">
           Find a lecturer
         </a>
-        <a href="my-bookings.html" onclick="handleNavClick(this, 'My bookings'); return false;" class="nav-link text-[13.5px] font-bold text-white bg-[#434866] px-4 py-1.5 rounded-full shadow-sm transition shrink-0 whitespace-nowrap">
+        <a href="myBookings.html" class="nav-link text-[13.5px] font-bold text-white bg-[#434866] px-4 py-1.5 rounded-full shadow-sm transition shrink-0 whitespace-nowrap">
           My bookings
         </a>
-        <a href="profile-schedule.html" onclick="handleNavClick(this, 'Profile & schedule'); return false;" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-4 py-1.5 rounded-full transition shrink-0 whitespace-nowrap">
+        <a href="profileAndScheduleSTUDENT.html" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-4 py-1.5 rounded-full transition shrink-0 whitespace-nowrap">
           Profile &amp; schedule
         </a>
-        <a href="#" onclick="handleNavClick(this, 'History'); return false;" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-4 py-1.5 rounded-full transition shrink-0 whitespace-nowrap">
+        <a href="historyStudent.html" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-4 py-1.5 rounded-full transition shrink-0 whitespace-nowrap">
           History
         </a>
       </nav>
 
       <!-- Right: Plain White Notifications + Pale Yellow Badge + Student Dropdown -->
       <div class="flex items-center flex-nowrap gap-5 shrink-0 whitespace-nowrap">
-        <button type="button" onclick="showToast('You have 2 unread notifications')" class="flex items-center gap-2 text-[13.5px] font-semibold text-white/95 hover:text-white transition whitespace-nowrap">
+        <a href="../notificationStudAndLect.html" class="flex items-center gap-2 text-[13.5px] font-semibold text-white/95 hover:text-white transition whitespace-nowrap">
           <span>Notifications</span>
           <span class="w-5 h-5 rounded-full bg-[#fef3c7] text-[#1e2347] text-[11px] font-extrabold flex items-center justify-center shadow-sm">2</span>
-        </button>
+        </a>
 
         <!-- Student Dropdown Trigger -->
         <div class="relative">
@@ -148,14 +148,14 @@
             id="student-dropdown"
             class="hidden absolute right-0 mt-2.5 w-52 bg-white rounded-2xl shadow-xl border border-slate-100 py-1.5 text-[#1e2347] z-50"
           >
-            <a href="profile-schedule.html" onclick="showToast('Opening Profile & schedule...'); closeStudentDropdown(); return false;" class="block px-4 py-2 text-[13.5px] font-semibold hover:bg-[#f2f3f8] transition">
+            <a href="profileAndScheduleSTUDENT.html" class="block px-4 py-2 text-[13.5px] font-semibold hover:bg-[#f2f3f8] transition">
               Profile &amp; schedule
             </a>
-            <a href="history-feedback.html" onclick="showToast('Switching to Lecturer view...'); closeStudentDropdown(); return false;" class="block px-4 py-2 text-[13.5px] font-semibold hover:bg-[#f2f3f8] transition">
+            <a href="../Lecturer/historyAndFeedbackLect.html" class="block px-4 py-2 text-[13.5px] font-semibold hover:bg-[#f2f3f8] transition">
               Switch to Lecturer view
             </a>
             <div class="my-1 border-t border-slate-100"></div>
-            <button type="button" onclick="showToast('Signed out of Student portal.'); closeStudentDropdown();" class="w-full text-left px-4 py-2 text-[13.5px] font-semibold text-[#b91c1c] hover:bg-[#fee2e2]/50 transition">
+            <button type="button" onclick="window.location.href='../login.html'" class="w-full text-left px-4 py-2 text-[13.5px] font-semibold text-[#b91c1c] hover:bg-[#fee2e2]/50 transition">
               Sign out
             </button>
           </div>
@@ -265,7 +265,7 @@
       <!-- 5. BOTTOM FLOATING DOCK (7 PASTEL CIRCULAR ICON BUTTONS) -->
       <div class="bg-[#1e2347] rounded-t-[26px] px-5 py-3 flex items-center gap-3 absolute bottom-0 left-1/2 -translate-x-1/2 shadow-[0_-6px_24px_rgba(30,35,71,0.18)]">
         <!-- 1. Magnifying glass -->
-        <button type="button" onclick="dockAction(this, 'Search lecturers')" title="Search" class="dock-btn w-10 h-10 rounded-full bg-[#dedaf7] hover:scale-105 text-[#1e2347] flex items-center justify-center transition">
+        <button type="button" onclick="window.location.href='findLecturer.html'" title="Search" class="dock-btn w-10 h-10 rounded-full bg-[#dedaf7] hover:scale-105 text-[#1e2347] flex items-center justify-center transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
         </button>
         <!-- 2. Chat / note -->
@@ -277,7 +277,7 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
         <!-- 4. Calendar -->
-        <button type="button" onclick="dockAction(this, 'Consultation calendar')" title="Calendar" class="dock-btn w-10 h-10 rounded-full bg-[#fcf0bd] hover:scale-105 text-[#1e2347] flex items-center justify-center transition">
+        <button type="button" onclick="window.location.href='myBookings.html'" title="Calendar" class="dock-btn w-10 h-10 rounded-full bg-[#fcf0bd] hover:scale-105 text-[#1e2347] flex items-center justify-center transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
         </button>
         <!-- 5. Chat bubble / document -->
@@ -289,7 +289,7 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
         </button>
         <!-- 7. Plus -->
-        <button type="button" onclick="dockAction(this, 'Quick add booking')" title="Add" class="dock-btn w-10 h-10 rounded-full bg-[#3a3e5e] hover:bg-[#494e75] hover:scale-105 text-white flex items-center justify-center transition">
+        <button type="button" onclick="window.location.href='findLecturer.html'" title="Add" class="dock-btn w-10 h-10 rounded-full bg-[#3a3e5e] hover:bg-[#494e75] hover:scale-105 text-white flex items-center justify-center transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
         </button>
       </div>
