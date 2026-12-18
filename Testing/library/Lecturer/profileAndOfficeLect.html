@@ -94,41 +94,41 @@
 
       <!-- Center: All 6 Navigation Links on ONE Horizontal Line -->
       <nav id="top-nav" class="flex items-center flex-nowrap gap-1.5 whitespace-nowrap shrink-0">
-        <a href="#" onclick="setActiveNav(this, 'Requests (3)'); return false;" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-3 py-1.5 rounded-full transition">
+        <a href="LecturerBookingRequest.html" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-3 py-1.5 rounded-full transition">
           Requests (3)
         </a>
-        <a href="upcoming-consultations.html" onclick="setActiveNav(this, 'Upcoming'); return false;" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-3 py-1.5 rounded-full transition">
+        <a href="lecturerUpcomingConsultations.html" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-3 py-1.5 rounded-full transition">
           Upcoming
         </a>
-        <a href="#" onclick="setActiveNav(this, 'Manage slots'); return false;" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-3 py-1.5 rounded-full transition">
+        <a href="LecturerManageSlot.html" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-3 py-1.5 rounded-full transition">
           Manage slots
         </a>
-        <a href="unavailability.html" onclick="setActiveNav(this, 'Unavailability'); return false;" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-3 py-1.5 rounded-full transition">
+        <a href="unavailabilityLecturer.html" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-3 py-1.5 rounded-full transition">
           Unavailability
         </a>
-        <a href="#" onclick="setActiveNav(this, 'History & feedback'); return false;" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-3 py-1.5 rounded-full transition">
+        <a href="historyAndFeedbackLect.html" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-3 py-1.5 rounded-full transition">
           History &amp; feedback
         </a>
-        <a href="#" onclick="setActiveNav(this, 'Profile'); return false;" class="nav-link text-[13.5px] font-bold text-white bg-[#434866] px-4 py-1.5 rounded-full shadow-sm transition">
+        <a href="profileAndOfficeLect.html" class="nav-link text-[13.5px] font-bold text-white bg-[#434866] px-4 py-1.5 rounded-full shadow-sm transition">
           Profile
         </a>
       </nav>
 
       <!-- Right: Plain White Notifications + Pale Yellow Badge + Lecturer Dropdown -->
       <div class="flex items-center flex-nowrap gap-5 shrink-0 whitespace-nowrap">
-        <button type="button" onclick="showToast('You have 2 unread notifications')" class="flex items-center gap-2 text-[13.5px] font-semibold text-white/95 hover:text-white transition whitespace-nowrap">
+        <a href="..notificationStudAndLect.html" class="flex items-center gap-2 text-[13.5px] font-semibold text-white/95 hover:text-white transition whitespace-nowrap">
           <span>Notifications</span>
           <span class="w-5 h-5 rounded-full bg-[#fef3c7] text-[#1e2347] text-[11px] font-extrabold flex items-center justify-center shadow-sm">2</span>
-        </button>
+        </a>
 
-        <button type="button" onclick="showToast('Account: Lecturer Portal')" class="flex items-center gap-2 text-[13.5px] font-semibold text-white/95 hover:text-white transition whitespace-nowrap shrink-0">
+        <a href="profileAndOfficeLect.html" class="flex items-center gap-2 text-[13.5px] font-semibold text-white/95 hover:text-white transition whitespace-nowrap shrink-0">
           <span class="w-8 h-8 rounded-full bg-[#e8eaf6] text-[#1e2347] flex items-center justify-center shadow-sm shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
             </svg>
           </span>
           <span>Lecturer ▾</span>
-        </button>
+        </a>
       </div>
     </header>
 
@@ -398,13 +398,13 @@
 
       <!-- 5. BOTTOM FLOATING DOCK (CENTERED, 6 PASTEL CIRCULAR ICON BUTTONS) -->
       <div class="bg-[#1e2347] rounded-t-[28px] px-5 py-3 flex items-center gap-3 absolute bottom-0 left-1/2 -translate-x-1/2 shadow-[0_-6px_24px_rgba(30,35,71,0.18)]">
-        <button type="button" onclick="dockAction(this, 'Add new consultation slot')" title="Add" class="dock-btn w-10 h-10 rounded-full bg-[#dedaf7] hover:scale-105 text-[#1e2347] flex items-center justify-center transition">
+        <button type="button" onclick="window.location.href='LecturerManageSlot.html'" title="Add" class="dock-btn w-10 h-10 rounded-full bg-[#dedaf7] hover:scale-105 text-[#1e2347] flex items-center justify-center transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
         </button>
-        <button type="button" onclick="dockAction(this, 'Inbox / Messages')" title="Inbox" class="dock-btn w-10 h-10 rounded-full bg-[#d1e9f6] hover:scale-105 text-[#1e2347] flex items-center justify-center transition">
+        <button type="button" onclick="window.location.href='LecturerBookingRequest.html'" title="Inbox" class="dock-btn w-10 h-10 rounded-full bg-[#d1e9f6] hover:scale-105 text-[#1e2347] flex items-center justify-center transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
         </button>
-        <button type="button" onclick="dockAction(this, 'Schedule calendar')" title="Calendar" class="dock-btn w-10 h-10 rounded-full bg-[#f7d9e3] hover:scale-105 text-[#1e2347] flex items-center justify-center transition">
+        <button type="button" onclick="window.location.href='lecturerUpcomingConsultations.html'" title="Calendar" class="dock-btn w-10 h-10 rounded-full bg-[#f7d9e3] hover:scale-105 text-[#1e2347] flex items-center justify-center transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
         </button>
         <button type="button" onclick="dockAction(this, 'Student messages')" title="Message" class="dock-btn w-10 h-10 rounded-full bg-[#fcf0bd] hover:scale-105 text-[#1e2347] flex items-center justify-center transition">
