@@ -329,23 +329,12 @@
       e.preventDefault();
       errorBox.style.display = "none";
 
-      fetch("login.php", {
-        method: "POST",
-        body: new FormData(loginForm)
-      })
-      .then(res => res.json())
-      .then(data => {
-        if (data.status === "success") {
-          window.location.href = data.redirect;
-        } else {
-          errorBox.textContent = data.message;
-          errorBox.style.display = "block";
-        }
-      })
-      .catch(() => {
-        errorBox.textContent = "Unable to connect to server. Please check XAMPP.";
-        errorBox.style.display = "block";
-      });
+      const role = roleInput.value;
+      if (role === "STUDENT") {
+        window.location.href = "Student/studentDashboard.html";
+      } else if (role === "LECTURER") {
+        window.location.href = "Lecturer/lecturerUpcomingConsultations.html";
+      }
     });
   </script>
 </body>
