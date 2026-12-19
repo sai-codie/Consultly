@@ -271,7 +271,7 @@
           <input type="hidden" id="roleInput" name="role" value="STUDENT">
 
           <div class="field-group">
-            <label for="userId" id="userIdLabel">Student ID or email</label>
+            <label for="userId" id="userIdLabel">Student ID</label>
             <input type="text" id="userId" name="userId" required>
           </div>
 
@@ -300,15 +300,34 @@
     const lecturerTab = document.getElementById("lecturerTab");
     const userIdLabel = document.getElementById("userIdLabel");
     const roleInput = document.getElementById("roleInput");
+    const userIdInput = document.getElementById("userId");
     const passwordInput = document.getElementById("password");
     const showPassword = document.getElementById("showPassword");
     const loginForm = document.getElementById("loginForm");
     const errorBox = document.getElementById("errorBox");
 
+    // Senarai akaun yang sah mengikut peranan
+    const validAccounts = {
+      STUDENT: [
+        { id: "311528", password: "alieya123" },
+        { id: "312120", password: "saiyidah123" },
+        { id: "311599", password: "aini123" }
+      ],
+      LECTURER: [
+        { id: "STF101", password: "lect123" },
+        { id: "STF102", password: "lect123" },
+        { id: "STF103", password: "lect123" },
+        { id: "STF104", password: "lect123" },
+        { id: "STF105", password: "lect123" },
+        { id: "STF106", password: "lect123" },
+        { id: "STF107", password: "lect123" }
+      ]
+    };
+
     studentTab.addEventListener("click", () => {
       studentTab.classList.add("active");
       lecturerTab.classList.remove("active");
-      userIdLabel.textContent = "Student ID or email";
+      userIdLabel.textContent = "Student ID";
       roleInput.value = "STUDENT";
       errorBox.style.display = "none";
     });
@@ -316,7 +335,7 @@
     lecturerTab.addEventListener("click", () => {
       lecturerTab.classList.add("active");
       studentTab.classList.remove("active");
-      userIdLabel.textContent = "Lecturer ID or email";
+      userIdLabel.textContent = "Lecturer ID";
       roleInput.value = "LECTURER";
       errorBox.style.display = "none";
     });
@@ -330,6 +349,20 @@
       errorBox.style.display = "none";
 
       const role = roleInput.value;
+      const enteredId = userIdInput.value.trim().toUpperCase();
+      const enteredPass = passwordInput.value;
+
+      // Semak ID (tidak sensitif huruf besar/kecil) & password (sensitif huruf besar/kecil)
+      const matchedAccount = validAccounts[role].find(
+        (acc) => acc.id.toUpperCase() === enteredId && acc.password === enteredPass
+      );
+
+      if (!matchedAccount) {
+        errorBox.textContent = "Invalid ID or password for the selected role. Please try again.";
+        errorBox.style.display = "block";
+        return;
+      }
+
       if (role === "STUDENT") {
         window.location.href = "Student/studentDashboard.html";
       } else if (role === "LECTURER") {
