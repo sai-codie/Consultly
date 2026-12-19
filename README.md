@@ -45,7 +45,7 @@ A consultation booking system between students and lecturers built using HTML, C
 
 | Role | ID / Email | Password |
 | :--- | :--- | :--- |
-| **Student** | `311528` | *(alieya311528)* |
+| **Student** | `311528` | *(alieya123)* |
 | **Lecturer** | `STF101` | *(lect123)* |
 
 > **Note:** This system connects to a local server (`db.php` using default XAMPP credentials: `host = localhost`, `user = root`, `password = ""`, `database = consultly`).
