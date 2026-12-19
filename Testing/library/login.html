@@ -344,31 +344,35 @@
       passwordInput.type = showPassword.checked ? "text" : "password";
     });
 
-    loginForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      errorBox.style.display = "none";
+    loginForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  errorBox.style.display = "none";
 
-      const role = roleInput.value;
-      const enteredId = userIdInput.value.trim().toUpperCase();
-      const enteredPass = passwordInput.value;
+  const formData = new FormData(loginForm);
 
-      // Semak ID (tidak sensitif huruf besar/kecil) & password (sensitif huruf besar/kecil)
-      const matchedAccount = validAccounts[role].find(
-        (acc) => acc.id.toUpperCase() === enteredId && acc.password === enteredPass
-      );
+  try {
+    const response = await fetch("login.php", {
+      method: "POST",
+      body: formData
+    });
 
-      if (!matchedAccount) {
-        errorBox.textContent = "Invalid ID or password for the selected role. Please try again.";
-        errorBox.style.display = "block";
-        return;
-      }
+    const data = await response.json();
 
-      if (role === "STUDENT") {
+    if (data.status === "success" || data.success) {
+      if (roleInput.value === "STUDENT") {
         window.location.href = "Student/studentDashboard.html";
-      } else if (role === "LECTURER") {
+      } else if (roleInput.value === "LECTURER") {
         window.location.href = "Lecturer/lecturerUpcomingConsultations.html";
       }
-    });
+    } else {
+      errorBox.textContent = data.message || "Invalid ID, email, or password.";
+      errorBox.style.display = "block";
+    }
+  } catch (err) {
+    errorBox.textContent = "Server connection error. Please try again.";
+    errorBox.style.display = "block";
+  }
+});
   </script>
 </body>
 </html>
