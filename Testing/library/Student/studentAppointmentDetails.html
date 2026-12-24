@@ -10,41 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #eef0f6;
-      color: #1e2347;
-    }
-    /* Custom scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd2e6;
-      border-radius: 9999px;
-    }
-    /* Toast animation */
-    @keyframes slideUpFade {
-      from { opacity: 0; transform: translate(-50%, 16px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
-    }
-    .toast-anim {
-      animation: slideUpFade 0.25s ease-out forwards;
-    }
-    /* Modal animation */
-    @keyframes modalIn {
-      from { opacity: 0; transform: scale(0.95); }
-      to { opacity: 1; transform: scale(1); }
-    }
-    .modal-anim {
-      animation: modalIn 0.2s ease-out forwards;
-    }
-  </style>
+  <link rel="stylesheet" href="../../css/style.css">
 </head>
 <body class="min-h-screen flex items-center justify-center p-4 overflow-x-auto bg-[#eef0f6]">
 

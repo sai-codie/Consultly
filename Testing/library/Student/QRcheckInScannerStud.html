@@ -10,67 +10,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    /* Global rounded font family */
-    body,
-    h1, h2, h3, h4, h5, h6,
-    button, a, span, p, input, select, textarea, label {
-      font-family: 'Nunito', 'Quicksand', sans-serif;
-    }
-    body {
-      background-color: #f2f3f8;
-      color: #1e2347;
-    }
-    .rounded-heading {
-      letter-spacing: -0.02em;
-    }
-    /* Custom scrollbar for clean desktop experience */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd2e6;
-      border-radius: 9999px;
-    }
-    /* Subtle animated scan line inside viewfinder */
-    @keyframes scanMove {
-      0% { top: 10%; opacity: 0.2; }
-      15% { opacity: 0.9; }
-      50% { top: 88%; opacity: 0.9; }
-      85% { opacity: 0.9; }
-      100% { top: 10%; opacity: 0.2; }
-    }
-    .scan-line {
-      position: absolute;
-      left: 8%;
-      right: 8%;
-      height: 3px;
-      border-radius: 9999px;
-      background: linear-gradient(90deg, transparent, #b8b9e6, #e0e7ff, #b8b9e6, transparent);
-      box-shadow: 0 0 12px rgba(184, 185, 230, 0.85);
-      animation: scanMove 2.2s ease-in-out infinite;
-    }
-    /* Toast notification animation */
-    @keyframes slideUpFade {
-      from { opacity: 0; transform: translate(-50%, 16px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
-    }
-    .toast-anim {
-      animation: slideUpFade 0.25s ease-out forwards;
-    }
-    /* Modal pop animation */
-    @keyframes modalPop {
-      from { opacity: 0; transform: scale(0.95) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .modal-anim {
-      animation: modalPop 0.22s ease-out forwards;
-    }
-  </style>
+
+  <link rel="stylesheet" href="../../css/style.css">
+  
 </head>
 <body class="min-h-screen flex items-center justify-center p-4 overflow-x-auto bg-[#f2f3f8]">
 
