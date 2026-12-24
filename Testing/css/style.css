@@ -937,3 +937,487 @@ body {
   font-size: 0.82rem;
   color: var(--text-muted);
 }
+/* =========================================
+   LECTURER BOOKING REQUESTS PAGE
+   ========================================= */
+
+.topbar .nav-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.topbar .nav-row-main {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.65fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.section-heading {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: 16px;
+}
+
+.request-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.request-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.request-card.selected {
+  border-color: var(--navy);
+  box-shadow: 0 6px 18px rgba(20, 25, 61, 0.08);
+}
+
+.request-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.student-label {
+  font-weight: 700;
+  color: var(--navy);
+  font-size: 0.98rem;
+}
+
+.request-sub {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.pending-badge {
+  background: var(--accent-yellow-bg);
+  color: var(--accent-yellow-text);
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.approved-badge {
+  background: var(--accent-green-bg);
+  color: var(--accent-green-text);
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.rejected-badge {
+  background: var(--accent-red-bg);
+  color: var(--accent-red-text);
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.review-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.review-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.review-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin: 6px 0 18px;
+}
+
+.slot-pill {
+  background: var(--accent-green-bg);
+  color: var(--accent-green-text);
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.info-box-lavender {
+  background: var(--accent-lavender);
+  border-radius: var(--radius-card);
+  padding: 18px 20px;
+  margin-bottom: 14px;
+}
+
+.info-box-amber {
+  background: var(--accent-yellow-bg);
+  border-radius: var(--radius-card);
+  padding: 16px 20px;
+  margin-bottom: 14px;
+}
+
+.student-profile-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.student-avatar-lg {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--navy);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.student-name-bold {
+  font-weight: 700;
+  color: var(--navy);
+  font-size: 0.98rem;
+}
+
+.matric-sub {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.detail-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.88rem;
+  color: var(--text-main);
+}
+
+.box-label {
+  font-weight: 700;
+  color: var(--navy);
+  font-size: 0.92rem;
+  margin-bottom: 6px;
+}
+
+.clash-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--text-main);
+}
+
+.clash-pill {
+  background: var(--accent-red-bg);
+  color: var(--accent-red-text);
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.reason-text {
+  font-size: 0.9rem;
+  color: var(--text-main);
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+  margin-bottom: 10px;
+}
+
+.btn-approve {
+  background: var(--navy);
+  color: #ffffff;
+  border: none;
+  padding: 10px 22px;
+  border-radius: var(--radius-btn);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-propose {
+  background: #ffffff;
+  color: var(--navy);
+  border: 1.5px solid var(--navy);
+  padding: 9px 20px;
+  border-radius: var(--radius-btn);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-reject {
+  background: #ffffff;
+  color: var(--accent-red-text);
+  border: 1.5px solid #fca5a5;
+  padding: 9px 20px;
+  border-radius: var(--radius-btn);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.notify-footnote {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.action-feedback {
+  margin-top: 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--accent-green-text);
+}
+
+@media (max-width: 900px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* =========================================
+   LECTURER MANAGE SLOTS (EXACT CLASSES)
+   ========================================= */
+
+.slots-grid {
+  display: grid;
+  grid-template-columns: 1.75fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.left-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: 16px;
+}
+
+.three-col {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.field-group {
+  margin-bottom: 16px;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+
+.field-input,
+.field-select {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 0.92rem;
+  font-family: inherit;
+  color: var(--text-main);
+  background: #ffffff;
+  outline: none;
+}
+
+.field-input:focus,
+.field-select:focus {
+  border-color: var(--navy);
+}
+
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.radio-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.radio-option input[type="radio"] {
+  width: auto;
+  accent-color: var(--navy);
+}
+
+.btn-primary-pill {
+  background: var(--navy);
+  color: #ffffff;
+  border: none;
+  padding: 10px 22px;
+  border-radius: var(--radius-btn);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn-primary-pill:hover {
+  background: var(--navy-hover);
+}
+
+.status-note {
+  margin-top: 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--accent-green-text);
+}
+
+.my-slots-panel {
+  background: var(--accent-lavender);
+  border-radius: 22px;
+  padding: 20px;
+}
+
+.my-slots-heading {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: 14px;
+}
+
+.slot-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.slot-item-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.slot-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.slot-time-title {
+  font-weight: 700;
+  color: var(--navy);
+  font-size: 0.95rem;
+}
+
+.badge-available {
+  background: var(--accent-green-bg);
+  color: var(--accent-green-text);
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.slot-mode-text {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.slot-locked-note {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+.slot-btn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.btn-edit-pill {
+  background: #ffffff;
+  color: var(--navy);
+  border: 1.5px solid var(--navy);
+  padding: 6px 16px;
+  border-radius: var(--radius-btn);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-remove-pill {
+  background: #ffffff;
+  color: var(--accent-red-text);
+  border: 1.5px solid #fca5a5;
+  padding: 6px 16px;
+  border-radius: var(--radius-btn);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .slots-grid,
+  .three-col,
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+}

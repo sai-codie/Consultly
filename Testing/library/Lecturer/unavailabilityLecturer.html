@@ -10,48 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #f4f5f9;
-      color: #1e2347;
-    }
-    /* Custom scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd2e6;
-      border-radius: 9999px;
-    }
-    /* Smooth card transitions */
-    .announcement-card {
-      transition: transform 0.2s ease, opacity 0.25s ease, box-shadow 0.2s ease;
-    }
-    .announcement-card:hover {
-      box-shadow: 0 8px 20px -10px rgba(30, 35, 71, 0.14);
-    }
-    /* Toast animation */
-    @keyframes slideUpFade {
-      from { opacity: 0; transform: translate(-50%, 16px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
-    }
-    .toast-anim {
-      animation: slideUpFade 0.25s ease-out forwards;
-    }
-    /* Fade-in for newly added announcement cards */
-    @keyframes cardPopIn {
-      from { opacity: 0; transform: translateY(-8px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .card-pop-in {
-      animation: cardPopIn 0.28s ease-out forwards;
-    }
-  </style>
+ <link rel="stylesheet" href="../../css/style.css">
 </head>
 <body class="min-h-screen flex items-center justify-center p-4 overflow-x-auto bg-[#f4f5f9]">
 

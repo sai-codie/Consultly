@@ -10,49 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    /* Global rounded font family */
-    body,
-    h1, h2, h3, h4, h5, h6,
-    button, a, span, p, input, select, textarea, label, li {
-      font-family: 'Nunito', 'Quicksand', sans-serif;
-    }
-    body {
-      background-color: #f2f3f8;
-      color: #1e2347;
-    }
-    .rounded-heading {
-      letter-spacing: -0.02em;
-    }
-    /* Custom scrollbar for clean desktop feel */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd2e6;
-      border-radius: 9999px;
-    }
-    /* Smooth history card transitions */
-    .history-card {
-      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.2s ease;
-    }
-    .history-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 24px -10px rgba(30, 35, 71, 0.12);
-    }
-    /* Toast notification animation */
-    @keyframes slideUpFade {
-      from { opacity: 0; transform: translate(-50%, 16px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
-    }
-    .toast-anim {
-      animation: slideUpFade 0.25s ease-out forwards;
-    }
-  </style>
+<link rel="stylesheet" href="../../css/style.css">
 </head>
 <body class="min-h-screen flex items-center justify-center p-4 overflow-x-auto bg-[#f2f3f8]">
 

@@ -10,72 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #eef0f6;
-      color: #1e2347;
-    }
-    /* Custom scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd2e6;
-      border-radius: 9999px;
-    }
-    /* Smooth card hover */
-    .consult-card {
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-    }
-    .consult-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 24px -10px rgba(30, 35, 71, 0.12);
-    }
-    /* Highlight pulse for Propose a new time panel */
-    @keyframes panelHighlight {
-      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(53, 61, 128, 0.35); }
-      50% { transform: scale(1.015); box-shadow: 0 0 0 8px rgba(53, 61, 128, 0); }
-      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(53, 61, 128, 0); }
-    }
-    .panel-highlight {
-      animation: panelHighlight 0.45s ease-out;
-    }
-    /* Toast animation */
-    @keyframes slideUpFade {
-      from { opacity: 0; transform: translate(-50%, 16px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
-    }
-    .toast-anim {
-      animation: slideUpFade 0.25s ease-out forwards;
-    }
-    /* Print styling for QR poster */
-    @media print {
-      body * {
-        visibility: hidden;
-      }
-      #qr-print-area, #qr-print-area * {
-        visibility: visible;
-      }
-      #qr-print-area {
-        position: fixed;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background: #ffffff;
-        padding: 40px;
-      }
-      #print-hide-btn {
-        display: none !important;
-      }
-    }
-  </style>
+<link rel="stylesheet" href="../../css/style.css">
 </head>
 <body class="min-h-screen flex items-center justify-center p-4 overflow-x-auto">
 
