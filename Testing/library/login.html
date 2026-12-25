@@ -3,141 +3,148 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Consultly - Login</title>
+  <meta name="theme-color" content="#14193d">
+  <title>Consultly — Login</title>
+  <link rel="icon" type="image/svg+xml" href="ollie-profile-polished.svg">
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/bezel.css">
+  <link rel="stylesheet" href="../css/login.css?v=7">
+  <link rel="preload" as="image" href="ollie-polished.png">
+  <script src="ollie-animation.js?v=7" defer></script>
 </head>
-<body>
-  <div class="full-frame">
-    <header class="topbar">
-      <span class="brand-icon">
-        <img src="login profile.jpeg" alt="Consultly Top Logo">
-      </span>
-      <span>Consultly</span>
+<body class="consultly-login consultly-screen-page">
+  <main class="login-shell consultly-screen-frame">
+    <header class="login-topbar consultly-screen-header">
+      <div class="login-brand">
+        <img src="ollie-profile-polished.svg" alt="" width="48" height="48">
+        <span>Consultly<span class="brand-dot">.</span></span>
+      </div>
+      <span class="login-topbar-note">Student consultation booking system</span>
     </header>
 
-    <div class="page-wrapper">
-      <main class="login-card">
-        <div class="header-box">
-          <div class="mascot-box">
-            <img src="login icon.jpeg" alt="Consultly Mascot">
-          </div>
-          <div>
-            <h1 class="welcome-title">Welcome back</h1>
-            <p class="welcome-sub">Book · Consult · Be Supported</p>
+    <div class="login-layout consultly-screen-content">
+      <section class="ollie-panel" aria-labelledby="ollie-heading">
+        <div class="ollie-copy">
+          <h2 id="ollie-heading">Good conversations<br>start here.</h2>
+          <p>Find the right time to talk, learn and grow.</p>
+        </div>
+        <div class="ollie-stage" id="ollieStage" data-state="idle" aria-hidden="true">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <span class="stage-spark spark-one">✦</span>
+          <span class="stage-spark spark-two">✧</span>
+          <span class="stage-spark spark-three">✦</span>
+          <div class="ollie-ground"></div>
+          <div class="ollie-character" id="ollieArt">
+            <svg class="ollie-rig" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <image id="ollieArtwork" href="ollie-polished.png" width="1536" height="1024"/>
+                <clipPath id="ollieHeadClip"><path d="M0 0 H1000 V646 H788 Q754 610 679 622 Q607 632 558 685 Q510 635 435 621 Q353 610 321 642 H0 Z"/></clipPath>
+                <clipPath id="ollieTorsoClip"><path d="M322 645 Q350 611 423 615 Q513 619 558 681 Q601 620 689 615 Q770 610 794 651 L800 687 L731 705 Q746 741 758 782 Q774 843 758 886 L1000 1024 H0 L359 890 Q345 866 354 825 Q365 754 393 701 L317 691 Z"/></clipPath>
+                <clipPath id="ollieWingLClip"><path d="M0 678 L324 678 Q342 685 348 692 L402 703 Q372 765 360 825 Q350 869 366 890 L364 915 H0 Z"/></clipPath>
+                <clipPath id="ollieWingRClip"><path d="M793 678 H1000 V915 H746 L752 890 Q768 868 756 822 Q745 764 720 703 Q767 689 793 678Z"/></clipPath>
+                <clipPath id="ollieRaisedClip"><rect x="1035" y="375" width="370" height="430"/></clipPath>
+                <clipPath id="ollieEyeLClip"><path d="M354 424 C354 385 381 354 420 354 C458 354 486 385 486 424 C486 466 458 496 420 496 C381 496 354 465 354 424Z"/></clipPath>
+                <clipPath id="ollieEyeRClip"><path d="M626 424 C626 385 653 354 693 354 C732 354 759 385 759 424 C759 466 731 496 693 496 C652 496 626 465 626 424Z"/></clipPath>
+                <radialGradient id="ollieCreamPatch">
+                  <stop offset="0" stop-color="#fdf1e6"/><stop offset=".86" stop-color="#fdf1e6"/><stop offset="1" stop-color="#fdf1e6" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <g class="ollie-rig-root">
+                <g class="ollie-breath-layer">
+                  <g transform="translate(5 42) scale(.91)">
+                    <path d="M329 600 Q438 589 558 640 Q673 589 790 600 L780 662 Q680 691 558 690 Q435 689 333 662Z" fill="#373e75" stroke="#20213b" stroke-width="6"/>
+                    <g class="ollie-head">
+                      <use href="#ollieArtwork" clip-path="url(#ollieHeadClip)"/>
+                      <!-- Exact painted eye shapes; the rest of the face is the finished illustration. -->
+                      <g class="ollie-eye-cover">
+                        <path d="M351 424 C351 383 380 351 420 351 C460 351 489 383 489 424 C489 468 459 499 420 499 C380 499 351 468 351 424Z" fill="#fdf0e5"/>
+                        <path d="M623 424 C623 383 652 351 693 351 C735 351 762 383 762 424 C762 468 732 499 693 499 C652 499 623 468 623 424Z" fill="#fdf0e5"/>
+                      </g>
+                      <g class="ollie-gaze">
+                        <g class="ollie-eye ollie-eye-left"><use href="#ollieArtwork" clip-path="url(#ollieEyeLClip)"/></g>
+                        <g class="ollie-eye ollie-eye-right"><use href="#ollieArtwork" clip-path="url(#ollieEyeRClip)"/></g>
+                      </g>
+                      <g class="ollie-brows">
+                        <path class="ollie-brow-left" d="M358 341 Q419 321 479 341" fill="none" stroke="#201d35" stroke-width="12" stroke-linecap="round"/>
+                        <path class="ollie-brow-right" d="M633 341 Q693 321 754 341" fill="none" stroke="#201d35" stroke-width="12" stroke-linecap="round"/>
+                      </g>
+                      <path class="ollie-happy-lid" d="M360 428 Q420 365 480 428 M633 428 Q693 365 753 428" fill="none" stroke="#201d35" stroke-width="14" stroke-linecap="round"/>
+                    </g>
+                    <!-- The torso is above the edge of the independently moving head, keeping the join concealed. -->
+                    <use href="#ollieArtwork" clip-path="url(#ollieTorsoClip)"/>
+                    <!-- Two pivot joints, with the matching raised wing painting blended during the lift. -->
+                    <g transform="translate(385 704)">
+                      <g class="ollie-shoulder ollie-shoulder-left">
+                        <g class="ollie-wing-joint ollie-wing-left"><use href="#ollieArtwork" transform="translate(-385 -704)" clip-path="url(#ollieWingLClip)"/></g>
+                        <g class="ollie-raised ollie-raised-left"><g transform="scale(.9) translate(-1283 -760)"><use href="#ollieArtwork" clip-path="url(#ollieRaisedClip)"/></g></g>
+                      </g>
+                    </g>
+                    <g transform="translate(730 704)">
+                      <g class="ollie-shoulder ollie-shoulder-right">
+                        <g class="ollie-wing-joint ollie-wing-right"><use href="#ollieArtwork" transform="translate(-730 -704)" clip-path="url(#ollieWingRClip)"/></g>
+                        <g class="ollie-raised ollie-raised-right"><g transform="scale(-.9 .9) translate(-1283 -760)"><use href="#ollieArtwork" clip-path="url(#ollieRaisedClip)"/></g></g>
+                      </g>
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <g class="ollie-celebrate" fill="#f1bd65">
+                <path d="M130 175l10 24 24 10-24 10-10 24-10-24-24-10 24-10Z"/>
+                <path d="M880 116l9 20 20 9-20 9-9 20-9-20-20-9 20-9Z"/>
+                <path d="M920 336l7 17 17 7-17 7-7 17-7-17-17-7 17-7Z"/>
+              </g>
+            </svg>
           </div>
         </div>
-
-        <div class="role-tabs">
-          <button type="button" class="tab-btn active" id="studentTab">Student</button>
-          <button type="button" class="tab-btn" id="lecturerTab">Lecturer</button>
+        <div class="ollie-dialog" aria-hidden="true">
+          <span class="ollie-dialog-dot"></span>
+          <p id="ollieMessage">Hi, I'm Ollie! Let's get you signed in.</p>
         </div>
+        <p class="ollie-tagline">Book · Consult · Be Supported</p>
+      </section>
 
-        <form id="loginForm">
-          <input type="hidden" id="roleInput" name="role" value="STUDENT">
-
-          <div class="field-group">
-            <label for="userId" id="userIdLabel">Student ID</label>
-            <input type="text" id="userId" name="userId" required>
+      <section class="signin-panel" aria-labelledby="welcome-title">
+        <div class="signin-inner">
+          <div class="signin-heading">
+            <h1 id="welcome-title">Welcome back.</h1>
+            <p>Sign in to your Consultly account.</p>
+          </div>
+          <div class="role-switch" role="group" aria-label="Choose your role">
+            <button type="button" class="role-button active" id="studentTab" aria-pressed="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5-10-5Zm4 3v5c4 3 8 3 12 0v-5M22 9v6"/></svg>
+              Student
+            </button>
+            <button type="button" class="role-button" id="lecturerTab" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M5 21v-3a7 7 0 0 1 14 0v3M8 17l4 2 4-2"/></svg>
+              Lecturer
+            </button>
           </div>
 
-          <div class="field-group">
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" required>
-          </div>
-
-          <div class="show-pass-row">
-            <input type="checkbox" id="showPassword">
-            <label for="showPassword" style="margin: 0; font-weight: 400;">Show password</label>
-          </div>
-
-          <div class="error-box" id="errorBox"></div>
-
-          <button type="submit" class="login-btn">Log in</button>
-        </form>
-
-        <p class="footer-note">After login you only see pages for your role.</p>
-      </main>
+          <form id="loginForm" method="post" action="login.php" novalidate>
+            <input type="hidden" id="roleInput" name="role" value="STUDENT">
+            <div class="login-field">
+              <label for="userId" id="userIdLabel">Student ID or email</label>
+              <input type="text" id="userId" name="userId" placeholder="Enter your matric number or email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+            </div>
+            <div class="login-field">
+              <label for="password">Password</label>
+              <div class="password-wrap">
+                <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+                <button type="button" id="showPassword" aria-label="Show password" aria-pressed="false" class="visibility-button">
+                  <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+                  <svg class="eye-off-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18M10 6.2c.7-.1 1.3-.2 2-.2 6.5 0 10 6 10 6a17 17 0 0 1-3 3.5M6 7.8A17 17 0 0 0 2 12s3.5 6 10 6c1.2 0 2.2-.2 3.2-.5"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="login-feedback-slot">
+              <div id="errorBox" class="login-feedback" role="status" aria-live="polite" data-tone="empty"></div>
+            </div>
+            <button type="submit" id="loginButton" class="signin-button"><span id="loginButtonText">Log in</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+          </form>
+          <p class="signin-footer">Use your student or lecturer account to access your portal.</p>
+        </div>
+      </section>
     </div>
-  </div>
-
-  <script>
-    const studentTab = document.getElementById("studentTab");
-    const lecturerTab = document.getElementById("lecturerTab");
-    const userIdLabel = document.getElementById("userIdLabel");
-    const roleInput = document.getElementById("roleInput");
-    const userIdInput = document.getElementById("userId");
-    const passwordInput = document.getElementById("password");
-    const showPassword = document.getElementById("showPassword");
-    const loginForm = document.getElementById("loginForm");
-    const errorBox = document.getElementById("errorBox");
-
-    // Senarai akaun yang sah mengikut peranan
-    const validAccounts = {
-      STUDENT: [
-        { id: "311528", password: "alieya123" },
-        { id: "312120", password: "saiyidah123" },
-        { id: "311599", password: "aini123" }
-      ],
-      LECTURER: [
-        { id: "STF101", password: "lect123" },
-        { id: "STF102", password: "lect123" },
-        { id: "STF103", password: "lect123" },
-        { id: "STF104", password: "lect123" },
-        { id: "STF105", password: "lect123" },
-        { id: "STF106", password: "lect123" },
-        { id: "STF107", password: "lect123" }
-      ]
-    };
-
-    studentTab.addEventListener("click", () => {
-      studentTab.classList.add("active");
-      lecturerTab.classList.remove("active");
-      userIdLabel.textContent = "Student ID";
-      roleInput.value = "STUDENT";
-      errorBox.style.display = "none";
-    });
-
-    lecturerTab.addEventListener("click", () => {
-      lecturerTab.classList.add("active");
-      studentTab.classList.remove("active");
-      userIdLabel.textContent = "Lecturer ID";
-      roleInput.value = "LECTURER";
-      errorBox.style.display = "none";
-    });
-
-    showPassword.addEventListener("change", () => {
-      passwordInput.type = showPassword.checked ? "text" : "password";
-    });
-
-    loginForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  errorBox.style.display = "none";
-
-  const formData = new FormData(loginForm);
-
-  try {
-    const response = await fetch("login.php", {
-      method: "POST",
-      body: formData
-    });
-
-    const data = await response.json();
-
-    if (data.status === "success" || data.success) {
-      if (roleInput.value === "STUDENT") {
-        window.location.href = "Student/studentDashboard.html";
-      } else if (roleInput.value === "LECTURER") {
-        window.location.href = "Lecturer/lecturerUpcomingConsultations.html";
-      }
-    } else {
-      errorBox.textContent = data.message || "Invalid ID, email, or password.";
-      errorBox.style.display = "block";
-    }
-  } catch (err) {
-    errorBox.textContent = "Server connection error. Please try again.";
-    errorBox.style.display = "block";
-  }
-});
-  </script>
+  </main>
 </body>
 </html>
