@@ -5,39 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Consultly — Booking requests</title>
 <link rel="stylesheet" href="../../css/style.css">
+  <link rel="icon" href="../ollie-profile-polished.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../css/bezel.css">
+  <link rel="stylesheet" href="../../css/lecturer-portal.css">
+  <script defer src="lecturer-portal.js"></script>
 </head>
-<body>
-  <div class="page-frame">
-    <header class="topbar">
-      <a class="brand" href="#">
-        <span class="brand-icon">C</span>
-        <span>Consultly</span>
-      </a>
+<body class="consultly-screen-page lp-page" data-lecturer-page="requests">
+  <div class="consultly-screen-frame lp-shell">
+    <header id="lecturer-topbar" class="consultly-screen-header lp-topbar" aria-label="Lecturer portal"></header>
 
-    <nav class="nav-stack" aria-label="Lecturer navigation">
-      <div class="nav-row-main">
-        <a class="nav-item active" id="navRequestsTab" href="LecturerBookingRequest.html">Requests (3)</a>
-        <a class="nav-item" href="lecturerUpcomingConsultations.html">Upcoming</a>
-        <a class="nav-item" href="LecturerManageSlot.html">Manage slots</a>
-        <a class="nav-item" href="unavailabilityLecturer.html">Unavailability</a>
-        <a class="nav-item" href="historyAndFeedbackLect.html">History &amp; feedback</a>
-      </div>
-      <a class="nav-item" href="profileAndOfficeLect.html">Profile</a>
-    </nav> 
-
-      <div class="topbar-actions">
-        <a class="notif-trigger" href="..notificationStudAndLect.html" style="text-decoration:none;">
-          <span>Notifications</span>
-          <span class="notif-count">2</span>
-        </a>
-        <a class="profile-trigger" href="profileAndOfficeLect.html" style="text-decoration:none;">
-          <span class="profile-avatar">L</span>
-          <span>Lecturer ▾</span>
-        </a>
-      </div>
-    </header>
-
-    <main class="canvas-card">
+    <main class="canvas-card consultly-screen-content lp-content lp-legacy">
+      <nav class="lp-subnav" aria-label="Consultation sections"><a href="LecturerBookingRequest.html" id="navRequestsTab" aria-current="page">Requests</a><a href="lecturerUpcomingConsultations.html">Upcoming</a></nav>
+      <p class="lp-legacy-note" role="note">Existing consultation prototype — these actions and sample records are not yet connected to the live dashboard.</p>
       <div class="main-grid">
         <section>
           <h1 class="section-heading">Booking requests</h1>

@@ -48,7 +48,7 @@ if ($result->num_rows === 1) {
 
         $redirect = ($user["role"] === "STUDENT")
             ? "Student/studentDashboard.html"
-            : "Lecturer/lecturerUpcomingConsultations.html";
+            : "Lecturer/lecturerDashboard.html";
 
         echo json_encode([
             "status"   => "success",

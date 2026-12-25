@@ -5,82 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Consultly - Profile &amp; office</title>
   <!-- Google Fonts: Nunito & Quicksand for soft, rounded typography -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="icon" href="../ollie-profile-polished.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../css/bezel.css">
+  <link rel="stylesheet" href="../../css/lecturer-portal.css">
+  <script defer src="lecturer-portal.js"></script>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4 overflow-x-auto bg-[#f3f4f6]">
-
-  <!-- 1. OUTER DARK NAVY FRAME (STRICT DESKTOP-FIRST, MIN 1080PX, MAX 1380PX) -->
-  <div class="w-full min-w-[1080px] max-w-[1380px] mx-auto bg-[#1e2347] rounded-[36px] p-4 shadow-2xl shrink-0">
-
-    <!-- 2. SINGLE-ROW TOP NAVIGATION BAR (ZERO OVERLAP, FLEX-NOWRAP) -->
-    <header class="w-full bg-[#1e2347] px-6 pt-2 pb-4 flex items-center justify-between flex-nowrap whitespace-nowrap gap-6 text-white">
-      <!-- Left: Owl Mascot SVG Logo + Bold Wordmark "Consultly" (only once) -->
-      <div class="flex items-center gap-2.5 shrink-0">
-        <div class="w-9 h-9 rounded-full bg-[#333963] flex items-center justify-center border border-white/10 shadow-inner">
-          <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Consultly Owl Logo">
-            <circle cx="32" cy="34" r="22" fill="#e8ecff"/>
-            <path d="M16 20L22 10L28 18H36L42 10L48 20L46 26H18L16 20Z" fill="#4f5796"/>
-            <path d="M32 8L49 15L32 22L15 15L32 8Z" fill="#1e2347"/>
-            <circle cx="24" cy="32" r="8" fill="#ffffff" stroke="#1e2347" stroke-width="2.5"/>
-            <circle cx="40" cy="32" r="8" fill="#ffffff" stroke="#1e2347" stroke-width="2.5"/>
-            <circle cx="25" cy="32" r="3.5" fill="#1e2347"/>
-            <circle cx="39" cy="32" r="3.5" fill="#1e2347"/>
-            <circle cx="26.2" cy="30.8" r="1.2" fill="#ffffff"/>
-            <circle cx="40.2" cy="30.8" r="1.2" fill="#ffffff"/>
-            <path d="M29 38L32 43L35 38H29Z" fill="#f5a623"/>
-            <path d="M18 46C22 42 42 42 46 46C43 52 38 55 32 55C26 55 21 52 18 46Z" fill="#3a4278"/>
-          </svg>
-        </div>
-        <span class="text-[21px] font-extrabold tracking-tight whitespace-nowrap">Consultly</span>
-      </div>
-
-      <!-- Center: All 6 Navigation Links on ONE Horizontal Line -->
-      <nav id="top-nav" class="flex items-center flex-nowrap gap-1.5 whitespace-nowrap shrink-0">
-        <a href="LecturerBookingRequest.html" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-3 py-1.5 rounded-full transition">
-          Requests (3)
-        </a>
-        <a href="lecturerUpcomingConsultations.html" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-3 py-1.5 rounded-full transition">
-          Upcoming
-        </a>
-        <a href="LecturerManageSlot.html" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-3 py-1.5 rounded-full transition">
-          Manage slots
-        </a>
-        <a href="unavailabilityLecturer.html" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-3 py-1.5 rounded-full transition">
-          Unavailability
-        </a>
-        <a href="historyAndFeedbackLect.html" class="nav-link text-[13.5px] font-semibold text-white/80 hover:text-white px-3 py-1.5 rounded-full transition">
-          History &amp; feedback
-        </a>
-        <a href="profileAndOfficeLect.html" class="nav-link text-[13.5px] font-bold text-white bg-[#434866] px-4 py-1.5 rounded-full shadow-sm transition">
-          Profile
-        </a>
-      </nav>
-
-      <!-- Right: Plain White Notifications + Pale Yellow Badge + Lecturer Dropdown -->
-      <div class="flex items-center flex-nowrap gap-5 shrink-0 whitespace-nowrap">
-        <a href="..notificationStudAndLect.html" class="flex items-center gap-2 text-[13.5px] font-semibold text-white/95 hover:text-white transition whitespace-nowrap">
-          <span>Notifications</span>
-          <span class="w-5 h-5 rounded-full bg-[#fef3c7] text-[#1e2347] text-[11px] font-extrabold flex items-center justify-center shadow-sm">2</span>
-        </a>
-
-        <a href="profileAndOfficeLect.html" class="flex items-center gap-2 text-[13.5px] font-semibold text-white/95 hover:text-white transition whitespace-nowrap shrink-0">
-          <span class="w-8 h-8 rounded-full bg-[#e8eaf6] text-[#1e2347] flex items-center justify-center shadow-sm shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-            </svg>
-          </span>
-          <span>Lecturer ▾</span>
-        </a>
-      </div>
-    </header>
+<body class="consultly-screen-page lp-page" data-lecturer-page="profile">
+  <div class="consultly-screen-frame lp-shell">
+    <header id="lecturer-topbar" class="consultly-screen-header lp-topbar" aria-label="Lecturer portal"></header>
 
     <!-- 3. INNER CONTAINER (#f8f9fc — COMPLETELY FLAT TOP EDGE, NO NOTCH / NO CAMERA CUTOUT) -->
-    <main class="bg-[#f8f9fc] rounded-[28px] pt-8 px-8 pb-24 relative">
+    <main class="bg-[#f8f9fc] rounded-[28px] pt-8 px-8 pb-24 relative consultly-screen-content lp-content lp-legacy">
+      
+      <p class="lp-legacy-note" role="note">Profile photo and edits on this page are stored in this browser only.</p>
 
       <!-- 4. TWO-COLUMN CONTENT GRID (~65% LEFT / ~35% RIGHT) -->
       <div class="flex gap-7 items-start">
@@ -372,8 +312,8 @@
 
   <!-- 6. VANILLA JAVASCRIPT INTERACTIVITY -->
   <script>
-    const STORAGE_KEY = 'consultly_lecturer_profile_office';
-    const STORAGE_PHOTO_KEY = 'consultly_lecturer_photo';
+    let STORAGE_KEY = null;
+    let STORAGE_PHOTO_KEY = null;
     let toastTimer;
 
     // Non-blocking floating toast notification
@@ -401,9 +341,11 @@
 
     // Upload & validate profile photo (up to 2 MB)
     function handlePhotoUpload(input) {
+      if (!STORAGE_PHOTO_KEY) { showToast('Please wait for your account to load.'); return; }
       const file = input.files && input.files[0];
       if (!file) return;
 
+      if (!['image/png', 'image/jpeg'].includes(file.type)) { showToast('Please select a JPG or PNG image.'); input.value = ''; return; }
       if (file.size > 2 * 1024 * 1024) {
         showToast('File exceeds 2 MB. Please choose a smaller JPG or PNG.');
         input.value = '';
@@ -416,6 +358,7 @@
         applyAvatarPreview(dataUrl);
         try {
           localStorage.setItem(STORAGE_PHOTO_KEY, dataUrl);
+          window.dispatchEvent(new Event('consultly:photo-change'));
         } catch (err) {
           // Ignore storage quota errors safely
         }
@@ -439,10 +382,12 @@
     }
 
     function removePhoto() {
+      if (!STORAGE_PHOTO_KEY) return;
       document.getElementById('photo-input').value = '';
       applyAvatarPreview(null);
       try {
         localStorage.removeItem(STORAGE_PHOTO_KEY);
+        window.dispatchEvent(new Event('consultly:photo-change'));
       } catch (err) {}
       showToast('Profile photo removed.');
     }
@@ -467,6 +412,7 @@
     // Save all form values to localStorage
     function saveChanges(event) {
       event.preventDefault();
+      if (!STORAGE_KEY) { showToast('Please wait for your account to load.'); return; }
       const payload = {
         name: document.getElementById('lecturer-name').value.trim(),
         staffId: document.getElementById('staff-id').value.trim(),
@@ -531,8 +477,24 @@
       showToast(label);
     }
 
-    // Initialize on load
-    loadSavedData();
+    // Scope browser-only preferences to the authenticated lecturer.
+    window.addEventListener('consultly:account', ({detail: account}) => {
+      STORAGE_KEY = 'consultly_lecturer_profile_office_' + account.userId;
+      STORAGE_PHOTO_KEY = 'consultly_lecturer_photo_' + account.userId;
+      document.getElementById('lecturer-name').value = account.name || '';
+      document.getElementById('staff-id').value = account.staffId || '';
+      document.getElementById('email').value = account.email || '';
+      document.getElementById('department').value = account.department || '';
+      document.getElementById('building').value = account.building || '';
+      document.getElementById('floor').value = account.floor || '';
+      document.getElementById('room').value = account.room || '';
+      document.getElementById('location-details').value = account.details || '';
+      loadSavedData();
+      if (location.hash === '#profile-office-form') {
+        document.getElementById('profile-office-form').scrollIntoView({block:'start'});
+        document.getElementById('lecturer-name').focus({preventScroll:true});
+      }
+    });
   </script>
 </body>
 </html>

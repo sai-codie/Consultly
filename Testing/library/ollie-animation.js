@@ -250,7 +250,7 @@ loginForm.addEventListener("submit", async event => {
       // Only approved internal destinations, matching the original PHP contract.
       const destinations = {
         STUDENT: "Student/studentDashboard.html",
-        LECTURER: "Lecturer/lecturerUpcomingConsultations.html"
+        LECTURER: "Lecturer/lecturerDashboard.html"
       };
       const expected = destinations[role];
       if (result.redirect && result.redirect !== expected) throw new Error("Unexpected redirect");

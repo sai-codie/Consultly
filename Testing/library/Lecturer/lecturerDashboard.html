@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Consultly — Lecturer home</title>
+  <link rel="icon" href="../ollie-profile-polished.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/bezel.css">
+  <link rel="stylesheet" href="../../css/lecturer-portal.css">
+  <script src="lecturer-portal.js" defer></script>
+</head>
+<body class="consultly-screen-page lp-page" data-lecturer-page="home">
+  <div class="consultly-screen-frame lp-shell">
+    <header id="lecturer-topbar" class="consultly-screen-header lp-topbar" aria-label="Lecturer portal"></header>
+    <main class="consultly-screen-content lp-content lp-home">
+      <div class="lp-home-inner">
+        <section class="lp-welcome" aria-labelledby="lp-welcome-title">
+          <div><h1 id="lp-welcome-title">Welcome back.</h1><p>Here's your consultation overview.</p></div>
+          <div class="lp-date"><span data-icon="calendar"></span><time id="lp-today">Today</time></div>
+        </section>
+        <div class="lp-status" id="lp-home-status" role="status" hidden></div>
+        <section class="lp-stats" aria-label="Consultation overview">
+          <a class="lp-stat" href="LecturerBookingRequest.html"><div class="lp-stat-top"><span class="lp-stat-icon" data-icon="inbox"></span><span class="lp-stat-arrow" data-icon="arrow-up-right"></span></div><div><strong class="lp-stat-number" id="lp-stat-pending">—</strong><p class="lp-stat-label">Pending requests</p></div></a>
+          <a class="lp-stat" href="lecturerUpcomingConsultations.html"><div class="lp-stat-top"><span class="lp-stat-icon" data-icon="clock"></span><span class="lp-stat-arrow" data-icon="arrow-up-right"></span></div><div><strong class="lp-stat-number" id="lp-stat-today">—</strong><p class="lp-stat-label">Today's consultations</p></div></a>
+          <a class="lp-stat" href="LecturerManageSlot.html"><div class="lp-stat-top"><span class="lp-stat-icon" data-icon="calendar"></span><span class="lp-stat-arrow" data-icon="arrow-up-right"></span></div><div><strong class="lp-stat-number" id="lp-stat-available">—</strong><p class="lp-stat-label">Available future slots</p></div></a>
+          <a class="lp-stat" href="historyAndFeedbackLect.html"><div class="lp-stat-top"><span class="lp-stat-icon" data-icon="check-circle"></span><span class="lp-stat-arrow" data-icon="arrow-up-right"></span></div><div><strong class="lp-stat-number" id="lp-stat-completed">—</strong><p class="lp-stat-label">Completed consultations</p></div></a>
+        </section>
+        <div class="lp-home-grid">
+          <section class="lp-card">
+            <div class="lp-card-head"><h2>Upcoming schedule</h2><a href="lecturerUpcomingConsultations.html">View consultations →</a></div>
+            <div id="lp-schedule" aria-live="polite"><p class="lp-empty">Loading your schedule…</p></div>
+          </section>
+          <section class="lp-card">
+            <div class="lp-card-head"><h2>Quick actions</h2></div>
+            <div class="lp-shortcuts">
+              <a class="lp-shortcut" href="LecturerBookingRequest.html"><span class="lp-shortcut-icon" data-icon="inbox"></span><span><strong>Review booking requests</strong><small>Approve, reject or propose another time</small></span><span class="lp-stat-arrow" data-icon="chevron-right"></span></a>
+              <a class="lp-shortcut" href="LecturerManageSlot.html"><span class="lp-shortcut-icon" data-icon="calendar"></span><span><strong>Manage consultation slots</strong><small>Publish your availability</small></span><span class="lp-stat-arrow" data-icon="chevron-right"></span></a>
+              <a class="lp-shortcut" href="unavailabilityLecturer.html"><span class="lp-shortcut-icon" data-icon="calendar-x"></span><span><strong>Announce unavailability</strong><small>Block dates or periods</small></span><span class="lp-stat-arrow" data-icon="chevron-right"></span></a>
+              <a class="lp-shortcut" href="profileAndOfficeLect.html"><span class="lp-shortcut-icon" data-icon="user"></span><span><strong>Profile &amp; office</strong><small>Update your office information</small></span><span class="lp-stat-arrow" data-icon="chevron-right"></span></a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
