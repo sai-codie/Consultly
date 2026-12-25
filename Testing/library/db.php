@@ -1,8 +1,8 @@
 <?php
-$host = "sql103.infinityfree.com";
-$user = "if0_43771213";
-$pass = "e75G8UmSbnNdpt7"; // Tukar kepada password MySQL sebenar awak
-$dbname = "if0_43771213_consultly";
+$host = "localhost";
+$user = "root";       // default XAMPP
+$pass = "";           // default XAMPP tiada password
+$dbname = "consultly";
 
 $conn = new mysqli($host, $user, $pass, $dbname);
 
