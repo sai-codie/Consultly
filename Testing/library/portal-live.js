@@ -1,0 +1,218 @@
+"use strict";
+(() => {
+  const body=document.body, page=body.dataset.page, root=body.dataset.root||"../", expectedRole=body.dataset.role;
+  const app=document.getElementById("app"), header=document.getElementById("portalHeader"), message=document.getElementById("message"), dialog=document.getElementById("modal");
+  let state, busy=false, editingSlot=0, unreadOnly=false, lecturerId=Number(new URLSearchParams(location.search).get("lecturer")||0), month="", selectedDate="", nameFilter="", modeFilter="", searchDate="", bookingsFilter="all";
+  const params=new URLSearchParams(location.search);
+  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const id=v=>Number(v)||0;
+  const time=v=>String(v??"").slice(0,5);
+  const dateLabel=v=>v?new Date(v+"T00:00:00").toLocaleDateString("en-MY",{weekday:"short",day:"numeric",month:"short",year:"numeric"}):"—";
+  const stamp=v=>v?String(v).slice(0,16).replace("T"," "):"—";
+  const mode=v=>esc(v||"Face-to-face");
+  const label=v=>String(v??"").replaceAll("_"," ").toLowerCase().replace(/^./,c=>c.toUpperCase());
+  const badge=v=>'<span class="badge '+esc(String(v).toLowerCase())+'">'+esc(label(v))+'</span>';
+  const role=()=>state.profile.role, lecturer=()=>role()==="LECTURER";
+  const L="Lecturer/", S="Student/";
+  const paths={lectHome:L+"lecturerDashboard.html",studHome:S+"studentDashboard.html",slots:L+"LecturerManageSlot.html",requests:L+"LecturerBookingRequest.html",upcoming:L+"lecturerUpcomingConsultations.html",unavailable:L+"unavailabilityLecturer.html",lectHist:L+"historyAndFeedbackLect.html",lectProfile:L+"profileAndOfficeLect.html",find:S+"StudentFindConsultation.html",request:S+"requestConsultationStudent.html",bookings:S+"StudentMybooking.html",details:S+"studentAppointmentDetails.html",studHist:S+"StudentHistory&Feedback.html",studProfile:S+"profileAndScheduleStudent.html",checkin:S+"QRcheckInScannerStud.html",notifications:"notificationStudAndLect.html"};
+  const href=(key,query="")=>root+paths[key]+query;
+  const home=()=>lecturer()?"lectHome":"studHome";
+  const profilePage=()=>lecturer()?"lectProfile":"studProfile";
+  const histPage=()=>lecturer()?"lectHist":"studHist";
+  const selfActive=b=>["PENDING","APPROVED","PROPOSED","RESCHEDULE_REQUESTED"].includes(b.status);
+  const future=s=>s.date+" "+s.startTime>state.now;
+  const available=s=>s.status==="AVAILABLE"&&!Number(s.blocked)&&!Number(s.overlapsBooking)&&future(s);
+  const slotState=s=>Number(s.blocked)?"BLOCKED":!future(s)?"PAST":available(s)?"AVAILABLE":"BOOKED";
+  const urlSafe=v=>{try{const u=new URL(v);return ["https:","http:"].includes(u.protocol)?esc(u.href):""}catch{return ""}};
+  const button=(label,action,record=0,cls="secondary",value="")=>'<button type="button" class="btn '+cls+'" data-click="'+esc(action)+'" data-id="'+id(record)+'" data-value="'+esc(value)+'">'+esc(label)+'</button>';
+  const link=(label,key,query="",cls="secondary")=>'<a class="btn '+cls+'" href="'+esc(href(key,query))+'">'+esc(label)+'</a>';
+  const empty=text=>'<div class="empty">'+esc(text)+'</div>';
+  const heading=(title,subtitle="",action="")=>'<div class="page-heading"><div><h1>'+esc(title)+'</h1>'+(subtitle?'<p>'+esc(subtitle)+'</p>':'')+'</div>'+action+'</div>';
+  const field=(label,name,type="text",value="",extra="")=>'<label>'+esc(label)+'<input name="'+esc(name)+'" type="'+type+'" value="'+esc(value)+'" '+extra+'></label>';
+  const textarea=(label,name,value="",extra="")=>'<label>'+esc(label)+'<textarea name="'+esc(name)+'" '+extra+'>'+esc(value)+'</textarea></label>';
+  const select=(label,name,options,value="")=>'<label>'+esc(label)+'<select name="'+esc(name)+'">'+options.map(([k,v])=>'<option value="'+esc(k)+'" '+(String(k)===String(value)?"selected":"")+'>'+esc(v)+'</option>').join("")+'</select></label>';
+  const form=(action,content,submit,classes="")=>'<form class="form '+classes+'" data-form="'+esc(action)+'">'+content+'<button class="btn" type="submit">'+esc(submit)+'</button></form>';
+  const hidden=(k,v)=>'<input type="hidden" name="'+esc(k)+'" value="'+esc(v)+'">';
+  const office=p=>[p.officeBuilding,p.officeFloor,p.roomNumber].filter(Boolean).join(" · ")||"Office not set";
+  const dateTime=s=>dateLabel(s.date)+" · "+time(s.startTime)+"–"+time(s.endTime);
+  const typeOpts=[["Face-to-face","Face-to-face"],["Online","Online"]];
+  const days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+  const report=(text,error=false)=>{message.textContent=text;message.className="message show"+(error?" error":"");document.querySelector(".portal-content").scrollTop=0};
+  async function api(payload) {
+    const res=await fetch(root+"consultly-api.php"+(payload?"":"?action=state"),payload?{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":state.csrf},credentials:"same-origin",body:JSON.stringify(payload)}:{credentials:"same-origin",cache:"no-store"});
+    if(res.status===401){location.replace(root+"login.html");throw new Error("Session expired.");}
+    let data;try{data=await res.json()}catch{throw new Error("Server returned an invalid response. Ask the team to check PHP/database configuration.");}
+    if(!res.ok||!data.ok)throw new Error(data.error||"Unable to complete the request.");
+    return data;
+  }
+  async function reload(){state=await api();if(expectedRole&&expectedRole!==role()){location.replace(href(home()));return;}if(!month)month=state.today.slice(0,7);render();}
+  async function mutate(payload){if(busy)return;busy=true;document.querySelectorAll("button[type=submit]").forEach(x=>x.disabled=true);
+    try{const result=await api(payload);if(dialog.open)dialog.close();if(payload.action==="logout"){location.replace(root+"login.html");return;}editingSlot=0;if(payload.action==="book"){location.href=href("bookings");return;}try{await reload();report(result.message||"Saved.");}catch(refreshError){report((result.message||"Saved.")+" Refresh the page to see the latest state.",true);}}
+    catch(error){if(dialog.open){const box=dialog.querySelector(".dialog-error");if(box){box.textContent=error.message;box.hidden=false;}else report(error.message,true);}else report(error.message,true);}
+    finally{busy=false;document.querySelectorAll("button[type=submit]").forEach(x=>x.disabled=false);}
+  }
+  function navLink(k,t){return '<a class="'+(page===k?"active":"")+'" href="'+esc(href(k))+'">'+esc(t)+'</a>'}
+  function navGroup(t,items){return '<details><summary class="'+(items.some(([k])=>k===page)?"active":"")+'">'+esc(t)+'</summary><div>'+items.map(([k,v])=>navLink(k,v)).join("")+'</div></details>'}
+  function renderHeader(){
+    const count=state.notifications.filter(n=>!Number(n.isRead)).length, title=lecturer()?"Lecturer":"Student";
+    header.innerHTML='<a class="brand" href="'+href(home())+'"><img alt="" src="'+root+'ollie-profile-polished.svg"><span>Consultly<i>.</i></span></a><nav class="nav" aria-label="Main navigation">'+(lecturer()?navLink("lectHome","Home")+navGroup("Consultations",[["requests","Requests"],["upcoming","Upcoming"]])+navGroup("Availability",[["slots","Manage slots"],["unavailable","Unavailability"]])+navLink("lectHist","History & feedback"):navLink("studHome","Home")+navLink("find","Find consultation")+navLink("bookings","My bookings")+navLink("studHist","History & feedback"))+'</nav><div class="header-right"><a class="bell" title="Notifications" aria-label="Notifications, '+count+' unread" href="'+href("notifications")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg>'+(count?'<span class="count">'+Math.min(count,99)+'</span>':'')+'</a><details class="account"><summary><img class="avatar" src="'+root+'ollie-profile-polished.svg" alt="">'+title+' <span aria-hidden="true">▾</span></summary><div><p>Hi, '+esc(state.profile.name)+'</p><a href="'+href(profilePage())+'">View profile</a><a href="'+href(profilePage(),"#edit")+'">Edit profile</a><button type="button" data-click="logout">Log out</button></div></details></div>';
+  }
+  function dashboard(){
+    const active=state.bookings.filter(selfActive), pending=active.filter(b=>b.status==="PENDING"||b.status==="RESCHEDULE_REQUESTED"||b.status==="PROPOSED"), approved=active.filter(b=>b.status==="APPROVED"), completed=state.bookings.filter(b=>b.status==="COMPLETED"), upcoming=approved.filter(b=>future(b));
+    const metric=(v,t,k)=>'<a class="card metric" href="'+href(k)+'"><span class="muted">'+esc(t)+'</span><strong>'+v+'</strong></a>';
+    return '<section class="card hero"><div><p class="muted">'+(lecturer()?"Lecturer portal":"Student portal")+'</p><h1>Welcome, '+esc(state.profile.name)+'.</h1><p>'+esc(dateLabel(state.today))+'</p><div class="row" style="margin-top:16px">'+(lecturer()?link("Manage availability","slots","","")+link("Review requests","requests"):link("Find a consultation","find","","")+link("My bookings","bookings"))+'</div></div><img src="'+root+'ollie-profile-polished.svg" alt="Ollie"></section><div class="grid4">'+metric(pending.length,"Awaiting decision",lecturer()?"requests":"bookings")+metric(approved.length,"Approved",lecturer()?"upcoming":"bookings")+metric(completed.length,"Completed",histPage())+metric(state.notifications.filter(n=>!Number(n.isRead)).length,"Unread notifications","notifications")+'</div><div class="grid2"><section class="stack"><h2>Next consultations</h2>'+(upcoming.length?upcoming.slice(0,5).map(b=>bookingCard(b,false)).join(""):empty("No upcoming consultations."))+'</section><section class="stack"><h2>Recent notifications</h2>'+(state.notifications.length?state.notifications.slice(0,4).map(n=>'<article class="card notice-card"><p>'+esc(n.message)+'</p><span class="muted small">'+esc(stamp(n.createdAt))+'</span></article>').join(""):empty("No notifications yet."))+link("View notifications","notifications")+'</section></div>';
+  }
+  function slotForm(s={}){
+    return hidden("slotID",s.slotID||0)+field("Date","date","date",s.date||state.today,'required min="'+state.today+'"')+'<div class="fields">'+field("Start","startTime","time",time(s.startTime)||"09:00","required")+field("End","endTime","time",time(s.endTime)||"09:30","required")+'</div>'+select("Consultation type","consultationType",typeOpts,s.consultationType||"Face-to-face")+field("Meeting link (online only)","meetingLink","url",s.meetingLink||"", 'placeholder="https://" maxlength="255"');
+  }
+  function slots(){
+    const s=state.slots.find(s=>id(s.slotID)===editingSlot)||{}, shown=state.slots.filter(s=>s.date>=state.today), past=state.slots.length-shown.length;
+    return heading("Manage slots","Create, update and publish consultation availability.",button("Refresh","refresh"))+'<div class="grid2"><section class="stack"><article class="card"><h2>'+(editingSlot?"Edit slot":"Create a slot")+'</h2>'+form("slot_save",slotForm(s),editingSlot?"Save changes":"Create slot")+(editingSlot?'<div class="row" style="margin-top:10px">'+button("Cancel editing","edit_slot",0)+'</div>':'')+'</article><article class="card"><h2>Publish for the semester</h2><p class="muted small">Repeat one time range each week; existing overlaps and blocked dates are skipped.</p>'+form("slot_publish",'<div class="fields">'+field("From","from","date",state.today,"required")+field("To","to","date","","required")+'</div>'+select("Repeat every","weekday",days.map((d,i)=>[i+1,d]),1)+'<div class="fields">'+field("Start","startTime","time","09:00","required")+field("End","endTime","time","09:30","required")+'</div>'+select("Consultation type","consultationType",typeOpts,"Face-to-face")+field("Meeting link (online only)","meetingLink","url","","maxlength=255"),"Publish availability")+'</article></section><section class="stack"><div class="row between"><h2>My slots ('+shown.length+')</h2><span class="muted small">'+past+' past slots</span></div>'+(shown.length?shown.map(s=>'<article class="card slot-card"><div class="row between"><h3>'+esc(dateTime(s))+'</h3>'+badge(slotState(s))+'</div><p>'+mode(s.consultationType)+'</p><p class="muted small">'+esc(s.consultationType==="Online"?"Online meeting":office(state.profile))+'</p>'+((s.status==="AVAILABLE"&&!Number(s.hasHistory)&&!Number(s.hasWaitlist))?'<div class="row">'+button("Edit","edit_slot",s.slotID)+button("Remove","remove_slot",s.slotID,"danger")+'</div>':'<p class="muted small">Reserved or linked to booking history.</p>')+'</article>').join(""):empty("No slots published yet."))+'</section></div>';
+  }
+  function shiftMonth(delta){const [y,m]=month.split("-").map(Number),d=new Date(y,m-1+delta,1);month=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");selectedDate="";searchDate="";const f=document.getElementById("searchDate");if(f)f.value="";renderFindContent();}
+  function calendar(lect){
+    const [y,m]=month.split("-").map(Number),first=new Date(y,m-1,1),daysCount=new Date(y,m,0).getDate(),offset=(first.getDay()+6)%7;
+    let cells=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>'<span class="cal-head">'+d+'</span>').join("")+"<span></span>".repeat(offset);
+    const current=state.slots.filter(s=>id(s.lecturerID)===id(lect.userID)&&(!modeFilter||s.consultationType===modeFilter));
+    for(let d=1;d<=daysCount;d++){const date=month+"-"+String(d).padStart(2,"0"),ss=current.filter(s=>s.date===date),blocked=state.unavailable.some(u=>id(u.lecturerID)===id(lect.userID)&&u.startDate<=date&&date<=u.endDate),cls=blocked?"unavailable":ss.some(available)?"free":ss.length?"full":"";
+      cells+='<button type="button" class="cal-day '+cls+' '+(date===selectedDate?"selected":"")+'" data-click="day" data-value="'+date+'" aria-label="'+esc(dateLabel(date))+'" '+(date<state.today?"disabled":"")+'>'+d+'</button>';
+    }
+    return '<article class="card"><div class="row between"><div><h2>'+esc(lect.name)+'</h2><p class="muted small">'+esc(office(lect))+'</p></div>'+button("All dates","day",0,"secondary","")+'</div><div class="row between" style="margin-top:18px">'+button("‹","month",0,"secondary","-1")+'<strong>'+first.toLocaleDateString("en-MY",{month:"long",year:"numeric"})+'</strong>'+button("›","month",0,"secondary","1")+'</div><div class="calendar">'+cells+'</div><div class="legend"><span class="free">Available</span><span class="full">Reserved</span><span class="unavailable">Unavailable</span><span>No published slots</span></div></article>';
+  }
+  const lectList=()=>state.lecturers.filter(l=>!nameFilter||[l.name,l.department,office(l)].join(" ").toLowerCase().includes(nameFilter.toLowerCase()));
+  function findContent(){
+    const list=lectList(),selected=state.lecturers.find(x=>id(x.userID)===lecturerId);
+    const filtered=selected?state.slots.filter(s=>id(s.lecturerID)===lecturerId&&future(s)&&(!selectedDate||s.date===selectedDate)&&(!searchDate||s.date===searchDate)&&(!modeFilter||s.consultationType===modeFilter)&&s.date.startsWith(month)): [];
+    return '<section class="stack"><h2>Lecturers ('+list.length+')</h2>'+(list.length?list.map(l=>'<button class="lecturer-select '+(id(l.userID)===lecturerId?"selected":"")+'" type="button" data-click="lecturer" data-id="'+id(l.userID)+'"><strong>'+esc(l.name)+'</strong><span class="muted small">'+esc(l.department)+'</span><span class="muted small">'+esc(office(l))+'</span></button>').join(""):empty("No matching lecturers."))+'</section><section class="stack">'+(selected?calendar(selected)+'<h2>'+esc(selectedDate?dateLabel(selectedDate):"Published availability")+'</h2>'+(filtered.length?filtered.map(s=>'<article class="card slot-card"><div class="row between"><h3>'+esc(dateTime(s))+'</h3>'+badge(slotState(s))+'</div><p>'+mode(s.consultationType)+'</p><div class="row">'+(available(s)?link("Request consultation","request","?slotID="+id(s.slotID),""):s.status==="BOOKED"&&!Number(s.blocked)?button("Join waiting list","waitlist",s.slotID):'<span class="muted small">Not available</span>')+'</div></article>').join(""):empty("No published slots for this selection.")):'<div class="card empty">Choose a lecturer to view their calendar and available consultation times.</div>')+'</section>';
+  }
+  function renderFindContent(){const el=document.getElementById("findResults");if(el)el.innerHTML=findContent()}
+  function find(){
+    return heading("Find consultation","Search all lecturers, then select a date on their availability calendar.",button("Refresh","refresh"))+'<div class="card filter">'+field("Lecturer name or department","nameFilter","search",nameFilter,'placeholder="Search lecturers" id="nameFilter"')+field("Filter by date","searchDate","date",searchDate,'id="searchDate"')+select("Mode","modeFilter",[["","All modes"],...typeOpts],modeFilter)+'</div><div id="findResults" class="grid2">'+findContent()+'</div>';
+  }
+  function clashList(s){const day=new Date(s.date+"T00:00:00").toLocaleDateString("en-US",{weekday:"long"});return state.schedule.filter(c=>[day.toLowerCase(),day.slice(0,3).toLowerCase()].includes(String(c.dayOfWeek).toLowerCase())&&c.startTime<s.endTime&&c.endTime>s.startTime);}
+  function request(){
+    const s=state.slots.find(s=>id(s.slotID)===Number(params.get("slotID")));if(!s||!available(s))return heading("Request consultation","This slot is no longer available.",link("Find consultation","find"))+empty("Select another available slot.");
+    const l=state.lecturers.find(l=>id(l.userID)===id(s.lecturerID))||{}, clashes=clashList(s);
+    const canSplit=!Number(s.hasHistory)&&!Number(s.hasWaitlist);
+    const start=time(s.startTime),end=time(s.endTime),min=Number(start.slice(0,2))*60+Number(start.slice(3,5)),max=Number(end.slice(0,2))*60+Number(end.slice(3,5));
+    const defaultMin=Math.min(min+30,max),shortEnd=String(Math.floor(defaultMin/60)).padStart(2,"0")+":"+String(defaultMin%60).padStart(2,"0");
+    const range=canSplit?'<div class="fields">'+field("Preferred start","requestedStart","time",start,'required min="'+start+'" max="'+end+'"')+field("Preferred end","requestedEnd","time",shortEnd,'required min="'+start+'" max="'+end+'"')+'</div><p class="muted small">Choose your preferred time inside the lecturer’s published availability.</p>':'<p class="info">This slot has existing history or a waiting list. Its published time is fixed.</p>';
+    return heading("Request consultation","Submit a request for lecturer approval.",link("Back to calendar","find","?lecturer="+id(s.lecturerID)))+'<div class="grid2"><article class="card stack"><h2>'+esc(l.name)+'</h2><p>'+esc(dateTime(s))+'</p><p>'+mode(s.consultationType)+'</p><p class="muted">'+esc(s.consultationType==="Online"?"Meeting link will appear after approval.":office(l))+'</p><div id="clashInfo" class="'+(clashes.length?"warning":"info")+'">'+(clashes.length?'<strong>Possible schedule clash</strong><p>'+clashes.map(c=>esc(c.courseCode+" · "+time(c.startTime)+"–"+time(c.endTime))).join("<br>")+'</p>':'No class clash found in your saved schedule.')+'</div></article><article class="card"><h2>Your consultation topic</h2>'+form("book",hidden("slotID",s.slotID)+range+textarea("Reason / topic","reason","","required maxlength=2000")+textarea("Questions for the lecturer (optional)","question","","maxlength=4000")+field("Material link (optional)","materialLink","url","","maxlength=255")+'<div id="clashConfirm"><label class="check"><input name="acceptClash" type="checkbox"> I acknowledge any class clash for my selected time.</label>'+textarea("Schedule clash note (required if a clash exists)","clashNote","","maxlength=1000")+'</div>',"Confirm consultation request")+'</article></div>';
+  }
+  function updateRequestClash(){
+    if(page!=="request"||!state)return;
+    const handled=state.slots.find(s=>id(s.slotID)===Number(params.get("slotID")));
+    const box=document.getElementById("clashInfo"),confirmBox=document.getElementById("clashConfirm");
+    if(!handled||!box||!confirmBox)return;
+    const start=document.querySelector('[name=requestedStart]')?.value,end=document.querySelector('[name=requestedEnd]')?.value;
+    const s={...handled,startTime:start?start+":00":handled.startTime,endTime:end?end+":00":handled.endTime};
+    const clashes=clashList(s);box.className=clashes.length?"warning":"info";
+    box.innerHTML=clashes.length?'<strong>Schedule clash detected</strong><p>'+clashes.map(c=>esc(c.courseCode+" · "+time(c.startTime)+"–"+time(c.endTime))).join("<br>")+'</p>':"No class clash found for this time in your saved schedule.";
+    confirmBox.querySelector('[name=acceptClash]').required=clashes.length>0;
+    confirmBox.querySelector('[name=clashNote]').required=clashes.length>0;
+  }
+  function bookingCard(b,actions=true){
+    const who=lecturer()?b.studentName:b.lecturerName;
+    let buttons="";
+    if(actions){
+      if(lecturer()&&b.status==="PENDING")buttons+=button("Approve","decision",b.bookingID,"","approve")+button("Reject","reason",b.bookingID,"danger","reject");
+      if(selfActive(b))buttons+=button("Cancel","reason",b.bookingID,"danger","cancel");
+      if(["PENDING","APPROVED"].includes(b.status))buttons+=button("Propose another time","propose",b.bookingID);
+      if((lecturer()&&b.status==="RESCHEDULE_REQUESTED")||(!lecturer()&&b.status==="PROPOSED"))buttons+=button("Accept proposal","decision",b.bookingID,"","accept_proposal")+button("Decline proposal","decision",b.bookingID,"secondary","decline_proposal");
+      if(lecturer()&&b.status==="APPROVED")buttons+=button("Mark completed","decision",b.bookingID,"","complete");
+      if(b.status==="APPROVED"||b.status==="COMPLETED")buttons+=button("Add to calendar","ics",b.bookingID);
+      if(b.status==="APPROVED"&&b.consultationType==="Face-to-face"&&!Number(b.isPresent))buttons+=button(lecturer()?"Confirm attendance":b.checkInMethod==="MANUAL_REQUEST"?"Check-in requested":"Request manual check-in","checkin",b.bookingID);
+      if(!lecturer()&&b.status==="COMPLETED"&&!b.rating)buttons+=button("Give feedback","feedback",b.bookingID);
+      if(lecturer()&&(b.studentQuestion||b.reason)&&!["REJECTED","CANCELLED"].includes(b.status))buttons+=button("Reply / preparation","reply",b.bookingID);
+    }
+    const proposed=b.proposedDate&&b.proposedTime?'<div class="info">Proposed time: '+esc(dateLabel(b.proposedDate)+" · "+time(b.proposedTime))+'</div>':'';
+    const meeting=urlSafe(b.meetingLink);
+    return '<article class="card booking-card"><div class="row between"><h3>'+esc(who)+'</h3>'+badge(b.status)+'</div><p>'+esc(dateTime(b))+' · '+mode(b.consultationType)+'</p><p class="note">'+esc(b.reason||"No topic")+'</p><p class="muted small">Booking #'+id(b.bookingID)+' · '+(b.consultationType==="Face-to-face"?esc(office(b)):meeting?'<a href="'+meeting+'" target="_blank" rel="noopener noreferrer">Join online meeting</a>':"Online meeting link after approval")+'</p>'+proposed+(b.cancelReason?'<div class="warning">'+esc(b.cancelReason)+'</div>':'')+(b.studentQuestion?'<p class="note"><strong>Question:</strong> '+esc(b.studentQuestion)+'</p>':'')+(b.lecturerResponse?'<p class="note"><strong>Lecturer reply:</strong> '+esc(b.lecturerResponse)+'</p>':'')+(b.preparationInstructions?'<p class="note"><strong>Preparation:</strong> '+esc(b.preparationInstructions)+'</p>':'')+(urlSafe(b.materialLink)?'<a href="'+urlSafe(b.materialLink)+'" target="_blank" rel="noopener noreferrer">Open consultation material</a>':'')+(Number(b.isPresent)?'<span class="badge approved">Checked in</span>':b.checkInMethod==="MANUAL_REQUEST"?'<span class="badge pending">Manual check-in awaiting confirmation</span>':'')+(b.rating?'<p><strong>Feedback:</strong> '+esc(b.rating)+'/5 · '+esc(b.feedbackComment||"")+'</p>':'')+(!lecturer()&&page!=="details"?'<div class="row">'+link("View details","details","?bookingID="+id(b.bookingID))+'</div>':'')+(buttons?'<div class="row action-panel">'+buttons+'</div>':'')+'</article>';
+  }
+  function bookingList(){
+    let list=state.bookings;
+    const isHistory=page==="lectHist"||page==="studHist",requests=page==="requests",upcoming=page==="upcoming";
+    const title=isHistory?"History & feedback":requests?"Booking requests":upcoming?"Upcoming consultations":"My bookings";
+    if(isHistory)list=list.filter(b=>!selfActive(b));else if(requests)list=list.filter(b=>["PENDING","PROPOSED","RESCHEDULE_REQUESTED"].includes(b.status));else if(upcoming)list=list.filter(b=>b.status==="APPROVED");else if(bookingsFilter!=="all")list=list.filter(b=>b.status===bookingsFilter);
+    return heading(title,requests?"Review requests from your students.":isHistory?"Past appointments, outcomes and feedback.":"Track consultation status and appointment details.",button("Refresh","refresh"))+(!isHistory&&!requests&&!upcoming?'<div class="card filter">'+select("Status","bookingFilter",[["all","All bookings"],["PENDING","Pending"],["APPROVED","Approved"],["PROPOSED","Proposed"],["RESCHEDULE_REQUESTED","Reschedule requested"],["COMPLETED","Completed"],["CANCELLED","Cancelled"],["REJECTED","Rejected"]],bookingsFilter)+'</div>':'')+'<div class="stack">'+(list.length?list.map(b=>bookingCard(b)).join(""):empty("No consultations to display."))+'</div>'+(!lecturer()&&page==="bookings"&&state.waiting.length?'<h2>Waiting list</h2>'+state.waiting.map(w=>'<article class="card row between"><div><strong>'+esc(w.lecturerName)+'</strong><p>'+esc(dateLabel(w.date)+" · "+time(w.startTime))+'</p></div>'+badge(w.status)+'</article>').join(""):'');
+  }
+  function bookingDetails(){
+    const b=state.bookings.find(b=>id(b.bookingID)===Number(params.get("bookingID")));
+    return heading("Appointment details","Review your confirmed or pending consultation.",link("Back to bookings","bookings"))+(b?bookingCard(b):empty("Booking not found. Open My bookings and select an appointment."));
+  }
+  function unavailability(){
+    return heading("Unavailability","Block specific dates and notify affected students.")+'<div class="grid2"><article class="card"><h2>Announce unavailability</h2>'+form("unavailable_add",'<div class="fields">'+field("Start date","from","date",state.today,"required")+field("End date","to","date",state.today,"required")+'</div>'+textarea("Reason","reason","","required maxlength=1000")+'<label class="check"><input type="checkbox" name="confirmCancel"> I understand that active appointments in this period will be cancelled and students notified.</label>',"Publish unavailability")+'</article><section class="stack"><h2>Current announcements</h2>'+(state.unavailable.length?state.unavailable.map(u=>'<article class="card stack"><h3>'+esc(dateLabel(u.startDate)+" – "+dateLabel(u.endDate))+'</h3><p>'+esc(u.reason)+'</p><div class="row">'+button("Remove announcement","remove_unavailable",u.unavailabilityID,"danger")+'</div></article>').join(""):empty("No unavailability announcements."))+'</section></div>';
+  }
+  function profile(){
+    const p=state.profile, info=lecturer()?[["Staff ID",p.staffID],["Department",p.department],["Office",office(p)],["Location details",p.locationDetails]]:[["Matric number",p.matricNo],["Programme",p.program],["Year of study",p.yearOfStudy],["Subjects",p.subjects]];
+    return heading(lecturer()?"Profile & office":"Profile & class schedule","Manage your account and consultation information.")+'<div class="grid2"><section class="stack"><article class="card stack"><div class="row"><img class="avatar" style="width:68px;height:68px" src="'+root+'ollie-profile-polished.svg" alt="Default Ollie avatar"><div><h2>'+esc(p.name)+'</h2><p class="muted">'+esc(p.email)+'</p></div></div><dl class="detail-list">'+info.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v||"—")+'</dd></div>').join("")+'</dl></article>'+(!lecturer()?'<article class="card"><h2>Class schedule</h2>'+form("schedule_add",field("Course code","courseCode","text","","required maxlength=50")+select("Day","dayOfWeek",days.map(d=>[d,d]),"Monday")+'<div class="fields">'+field("Start","startTime","time","","required")+field("End","endTime","time","","required")+'</div>',"Add class")+'<div class="stack" style="margin-top:18px">'+(state.schedule.length?state.schedule.map(c=>'<div class="row between"><div><strong>'+esc(c.courseCode)+'</strong><p class="muted small">'+esc(c.dayOfWeek+" · "+time(c.startTime)+"–"+time(c.endTime))+'</p></div>'+button("Remove","remove_schedule",c.scheduleID,"danger")+'</div>').join(""):empty("No classes saved."))+'</div></article>':'')+'</section><article class="card" id="edit"><h2>Edit profile</h2>'+form("profile_save",field("Full name","name","text",p.name,'required maxlength=120')+field("Email","email","email",p.email,'required maxlength=150')+(lecturer()?field("Department","department","text",p.department,'required maxlength=120')+field("Office building","officeBuilding","text",p.officeBuilding,'maxlength=100')+field("Office floor","officeFloor","text",p.officeFloor,'maxlength=50')+field("Room number","roomNumber","text",p.roomNumber,'maxlength=50')+textarea("Location details","locationDetails",p.locationDetails,'maxlength=255'):field("Programme","program","text",p.program,'required maxlength=120')+field("Year of study","yearOfStudy","number",p.yearOfStudy,'required min=1 max=8')+textarea("Subjects","subjects",p.subjects,'maxlength=4000')),"Save profile")+'</article></div>';
+  }
+  function notifications(){
+    const ns=state.notifications.filter(n=>!unreadOnly||!Number(n.isRead));
+    return heading("Notifications","Updates from your consultation activity.",button("Mark all as read","read",0,"secondary"))+'<div class="row">'+button(unreadOnly?"Show all":"Unread only","toggle_unread")+button("Refresh","refresh")+'</div><div class="stack">'+(ns.length?ns.map(n=>'<article class="card notice-card '+(!Number(n.isRead)?"unread":"")+'"><div class="row between"><strong>'+esc(label(n.type||"Notification"))+'</strong><span class="muted small">'+esc(stamp(n.createdAt))+'</span></div><p>'+esc(n.message)+'</p>'+(!Number(n.isRead)?'<div class="row">'+button("Mark as read","read",n.notificationID,"secondary")+'</div>':'')+'</article>').join(""):empty("No notifications to display."))+'</div>';
+  }
+  function checkin(){
+    const bs=state.bookings.filter(b=>b.status==="APPROVED"&&b.consultationType==="Face-to-face");
+    return heading("Check-in","Manual attendance confirmation is available for approved face-to-face consultations.",link("My bookings","bookings"))+'<div class="info">Check-in opens 15 minutes before your appointment. QR scanning is not enabled in this build; your lecturer can confirm your attendance manually.</div><div class="stack">'+(bs.length?bs.map(b=>bookingCard(b)).join(""):empty("No approved face-to-face consultations."))+'</div>';
+  }
+  function render(){
+    renderHeader();let html="";
+    switch(page){
+      case "lectHome":case "studHome":html=dashboard();break;case "slots":html=slots();break;case "find":html=find();break;case "request":html=request();break;
+      case "requests":case "upcoming":case "bookings":case "lectHist":case "studHist":html=bookingList();break;case "details":html=bookingDetails();break;
+      case "unavailable":html=unavailability();break;case "lectProfile":case "studProfile":html=profile();break;case "notifications":html=notifications();break;case "checkin":html=checkin();break;default:html=empty("Page not available.");
+    }
+    app.innerHTML='<div class="page">'+html+'</div>';if(page==="request")updateRequestClash();
+    if(location.hash==="#edit") document.getElementById("edit")?.scrollIntoView();
+  }
+  function modal(title,html){
+    dialog.innerHTML='<div class="row between"><h2>'+esc(title)+'</h2>'+button("Close","close_modal",0,"secondary")+'</div><p class="warning dialog-error" hidden></p>'+html;dialog.showModal();
+  }
+  function exportICS(b){
+    const clean=s=>String(s??"").replace(/\\/g,"\\\\").replace(/\r?\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;");
+    const date=b.date.replaceAll("-",""),st=b.startTime.replaceAll(":","").padEnd(6,"0"),en=b.endTime.replaceAll(":","").padEnd(6,"0"),dt=new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
+    const text=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Consultly//EN","BEGIN:VEVENT","UID:consultly-"+id(b.bookingID)+"@consultly","DTSTAMP:"+dt,"DTSTART:"+new Date(b.date+"T"+b.startTime+"+08:00").toISOString().replace(/[-:]/g,"").split(".")[0]+"Z","DTEND:"+new Date(b.date+"T"+b.endTime+"+08:00").toISOString().replace(/[-:]/g,"").split(".")[0]+"Z","SUMMARY:"+clean("Consultation with "+(lecturer()?b.studentName:b.lecturerName)),"DESCRIPTION:"+clean(b.reason),"LOCATION:"+clean(b.consultationType==="Online"?b.meetingLink:office(b)),"END:VEVENT","END:VCALENDAR",""].join("\r\n");
+    const u=URL.createObjectURL(new Blob([text],{type:"text/calendar;charset=utf-8"}));const a=document.createElement("a");a.href=u;a.download="consultation-"+id(b.bookingID)+".ics";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+  }
+  document.addEventListener("submit",e=>{
+    const f=e.target.closest("form[data-form]");if(!f)return;e.preventDefault();const payload=Object.fromEntries(new FormData(f));payload.action=f.dataset.form;
+    mutate(payload);
+  });
+  document.addEventListener("click",e=>{
+    const b=e.target.closest("[data-click]");if(!b)return;e.preventDefault();const a=b.dataset.click,n=id(b.dataset.id),v=b.dataset.value;
+    const booking=()=>state.bookings.find(b=>id(b.bookingID)===n);
+    switch(a){
+      case "refresh":reload().then(()=>report("Latest data loaded.")).catch(e=>report(e.message,true));break;
+      case "logout":mutate({action:"logout"});break;
+      case "edit_slot":editingSlot=n;render();document.querySelector(".portal-content").scrollTop=0;break;
+      case "remove_slot":if(confirm("Remove this unused slot?"))mutate({action:"slot_remove",slotID:n});break;
+      case "lecturer":lecturerId=n;selectedDate=searchDate||"";if(searchDate)month=searchDate.slice(0,7);renderFindContent();break;
+      case "month":shiftMonth(Number(v));break;
+      case "day":selectedDate=v;searchDate="";const input=document.getElementById("searchDate");if(input)input.value="";renderFindContent();break;
+      case "waitlist":mutate({action:"waitlist",slotID:n});break;
+      case "decision":if(["complete","accept_proposal","decline_proposal"].includes(v)&&!confirm("Confirm this action?"))return;mutate({action:"decision",bookingID:n,decision:v});break;
+      case "reason":modal(v==="reject"?"Reject request":"Cancel consultation",form("decision",hidden("bookingID",n)+hidden("decision",v)+textarea("Reason","reason","","required maxlength=1000"),"Confirm "+v));break;
+      case "propose":{
+        const o=booking(), alternatives=state.slots.filter(s=>id(s.lecturerID)===id(o.lecturerID)&&id(s.slotID)!==id(o.slotID)&&available(s));
+        modal("Propose another time",alternatives.length?form("decision",hidden("bookingID",n)+hidden("decision","propose")+select("Alternative published slot","slotID",alternatives.map(s=>[s.slotID,dateTime(s)+" · "+s.consultationType])),"Send proposal"):empty("No alternative available slots for this lecturer."));break;}
+      case "reply":{const o=booking();modal("Reply to student",form("agenda_reply",hidden("bookingID",n)+textarea("Your reply","reply",o.lecturerResponse||"","required maxlength=4000")+textarea("Preparation instructions","preparation",o.preparationInstructions||"","maxlength=4000")+field("Material link (optional)","materialLink","url","","maxlength=255"),"Send reply"));break;}
+      case "feedback":modal("Give feedback",form("feedback",hidden("bookingID",n)+select("Rating","rating",[[5,"5 — Excellent"],[4,"4 — Good"],[3,"3 — Satisfactory"],[2,"2 — Fair"],[1,"1 — Poor"]],5)+textarea("Comment (optional)","comment","","maxlength=2000"),"Submit feedback"));break;
+      case "ics":if(booking())exportICS(booking());break;
+      case "checkin":mutate({action:"checkin",bookingID:n});break;
+      case "remove_unavailable":if(confirm("Remove this announcement? Previously cancelled bookings stay cancelled."))mutate({action:"unavailable_remove",id:n});break;
+      case "remove_schedule":if(confirm("Remove this class from your schedule?"))mutate({action:"schedule_remove",id:n});break;
+      case "read":mutate({action:"notification_read",id:n});break;
+      case "toggle_unread":unreadOnly=!unreadOnly;render();break;
+      case "close_modal":dialog.close();break;
+    }
+  });
+  document.addEventListener("input",e=>{if(e.target.name==="nameFilter"){nameFilter=e.target.value;renderFindContent();}});
+  document.addEventListener("change",e=>{
+    if(["requestedStart","requestedEnd"].includes(e.target.name))updateRequestClash();
+    if(e.target.name==="modeFilter"){modeFilter=e.target.value;renderFindContent();}
+    if(e.target.name==="searchDate"){searchDate=e.target.value;selectedDate=searchDate;if(searchDate)month=searchDate.slice(0,7);renderFindContent();}
+    if(e.target.name==="bookingFilter"){bookingsFilter=e.target.value;render();}
+  });
+  document.addEventListener("click",e=>{if(!e.target.closest("details"))document.querySelectorAll("details[open]").forEach(d=>d.open=false);});
+  reload().catch(e=>{app.innerHTML='<div class="page">'+heading("Unable to load Consultly","Please check your connection.")+empty(e.message)+'<div class="row"><a class="btn secondary" href="'+root+'login.html">Back to login</a><button class="btn" data-click="refresh">Retry</button></div></div>';});
+})();
