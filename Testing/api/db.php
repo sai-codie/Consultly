@@ -2,7 +2,7 @@
 $host = "localhost";
 $user = "root";       // default XAMPP
 $pass = "";           // default XAMPP tiada password
-$dbname = "consultly";
+$dbname = "consultly_sync_test";
 
 $conn = new mysqli($host, $user, $pass, $dbname);
 
