@@ -85,9 +85,36 @@
 @media(max-width:900px){.profile-layout{grid-template-columns:minmax(0,1fr);}.profile-identity .detail-list{grid-template-columns:repeat(2,minmax(0,1fr));}.profile-banner{height:82px;}}
 @media(max-width:520px){.profile-identity .detail-list{grid-template-columns:1fr;}.profile-banner{margin:0 -16px;}.profile-id-content{gap:12px;}.avatar-xl{width:78px;height:78px;}.profile-id-content>div{padding-top:42px;}.profile-day{min-height:42px;padding:6px 4px 5px;border-radius:7px;}.profile-day.selected{padding:5px 3px 4px;}.profile-month{gap:3px;}.calendar-dots{gap:2px;}.calendar-dots i{width:5px;height:5px;}.calendar-toolbar strong{font-size:.9rem;}.calendar-toolbar .btn{font-size:.76rem;padding:5px 8px;}.avatar-medium{width:43px;height:43px;}.agenda-event{padding:10px;flex-wrap:wrap;}.lecturer-entry .lecturer-select{padding:12px;}}
 
-.hero .hero-avatar {
-    width: 110px;
-    height: 110px;
-    border-radius: 50%;
-    object-fit: cover;
+/* Larger calendar symbols & labelled legend. Colours reinforce the meaning, not replace it. */
+.cal-status {
+  display:inline-flex; align-items:center; justify-content:center; flex:none;
+  box-sizing:border-box; min-width:26px; height:26px; padding:0 4px;
+  border:1px solid var(--accent); border-radius:7px;
+  background:var(--tint); color:var(--tone);
+  font:800 17px/1 "Segoe UI Symbol","Segoe UI",system-ui,sans-serif;
+  letter-spacing:-1px;
+}
+.cal-status.tone-blue {font-size:13px;letter-spacing:-2px;padding-right:5px;}
+.cal-more {font-size:12px;letter-spacing:0;}
+.cal-number {font-size:1.02rem; font-weight:750; line-height:1.2;}
+.calendar-markers {display:flex;align-items:center;gap:4px;flex-wrap:wrap;width:100%;min-height:26px;}
+.profile-day {min-height:82px;gap:8px;padding:9px 6px 8px;}
+.profile-day.has-event {background:var(--tint);border-color:var(--accent);}
+.profile-day.selected {border:2px solid var(--navy);background:var(--lav);padding:8px 5px 7px;}
+.profile-day.today .cal-number {text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;}
+.cal-day {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:auto;min-height:72px;padding:6px 2px;}
+.cal-empty-mark {font-size:14px;color:var(--muted);line-height:26px;}
+.calendar-legend {gap:8px 14px;font-size:.83rem;margin:6px 0;}
+.calendar-legend .calendar-key {display:inline-flex;align-items:center;gap:7px;color:var(--ink);font-weight:600;}
+.calendar-legend .cal-status {min-width:26px;height:26px;}
+@media(max-width:520px){
+  .profile-day {min-height:68px;gap:5px;padding:6px 2px 5px;}
+  .profile-day.selected {padding:5px 1px 4px;}
+  .calendar-markers {gap:3px;min-height:21px;}
+  .cal-status {min-width:19px;height:21px;padding:0 2px;font-size:14px;border-radius:5px;}
+  .cal-status.tone-blue {font-size:11px;letter-spacing:-2px;padding-right:3px;}
+  .cal-more {font-size:10px;}
+  .cal-number {font-size:.92rem;}
+  .cal-day {min-height:57px;gap:3px;}
+  .calendar-legend {font-size:.78rem;gap:7px 10px;}
 }

@@ -19,6 +19,17 @@
   const avatar=(userID,cls="")=>'<img class="avatar '+cls+'" src="'+esc(photoURL(userID))+'" alt="" data-avatar>';
   const modeBadge=v=>'<span class="badge '+(v==="Online"?"online":"face-to-face")+'">'+esc(v||"Face-to-face")+'</span>';
   const tone=v=>({PENDING:"amber",PROPOSED:"amber",RESCHEDULE_REQUESTED:"amber",APPROVED:"green",AVAILABLE:"green",COMPLETED:"blue",CANCELLED:"red",REJECTED:"red",BLOCKED:"red",UNAVAILABLE:"red",BOOKED:"amber",CLASS:"purple",PAST:"slate",WAITING:"amber"}[v]||"slate");
+  // One visual language for both calendar types: colour, shape and a text legend.
+  const calendarMarks={
+    green:{symbol:"✓",name:"Available / approved"},
+    amber:{symbol:"◷",name:"Pending / reserved"},
+    blue:{symbol:"✓✓",name:"Completed"},
+    red:{symbol:"×",name:"Unavailable"},
+    purple:{symbol:"▤",name:"Class schedule"},
+    slate:{symbol:"–",name:"Past / no published slots"}
+  };
+  const calendarMark=(key,name="")=>'<span class="cal-status tone-'+key+'" title="'+esc(name||calendarMarks[key].name)+'" aria-hidden="true">'+calendarMarks[key].symbol+'</span>';
+  const calendarLegend=items=>'<div class="calendar-legend">'+items.map(([key,name])=>'<span class="calendar-key">'+calendarMark(key,name)+'<span>'+esc(name)+'</span></span>').join("")+'</div>';
   const notificationTone=v=>/CANCEL|REJECT|UNAVAIL/i.test(v)?"red":/APPROV|SLOT_AVAILABLE/i.test(v)?"green":/PENDING|REQUEST|RESCHEDULE/i.test(v)?"amber":/COMPLET|FEEDBACK/i.test(v)?"blue":"purple";
   const label=v=>String(v??"").replaceAll("_"," ").toLowerCase().replace(/^./,c=>c.toUpperCase());
   const badge=v=>'<span class="badge '+esc(String(v).toLowerCase())+'">'+esc(label(v))+'</span>';
@@ -92,9 +103,10 @@
     let cells=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>'<span class="cal-head">'+d+'</span>').join("")+"<span></span>".repeat(offset);
     const current=state.slots.filter(s=>id(s.lecturerID)===id(lect.userID)&&(!modeFilter||s.consultationType===modeFilter));
     for(let d=1;d<=daysCount;d++){const date=month+"-"+String(d).padStart(2,"0"),ss=current.filter(s=>s.date===date),blocked=state.unavailable.some(u=>id(u.lecturerID)===id(lect.userID)&&u.startDate<=date&&date<=u.endDate),cls=date<state.today?"past":blocked?"unavailable":ss.some(available)?"free":ss.some(x=>future(x))?"full":"";
-      cells+='<button type="button" class="cal-day '+cls+' '+(date===selectedDate?"selected":"")+'" data-click="day" data-value="'+date+'" aria-label="'+esc(dateLabel(date)+(cls==="free"?", available slots":cls==="full"?", reserved":cls==="unavailable"?", unavailable":cls==="past"?", past date":", no published slots"))+'" '+(date<state.today?"disabled":"")+'>'+d+'</button>';
+      const visual={free:["green","Available"],full:["amber","Reserved"],unavailable:["red","Unavailable"],past:["slate","Past date"]}[cls]||["slate","No published slots"];
+      cells+='<button type="button" class="cal-day '+cls+' '+(date===selectedDate?"selected":"")+'" data-click="day" data-value="'+date+'" aria-pressed="'+(date===selectedDate)+'" aria-label="'+esc(dateLabel(date)+", "+visual[1])+'" '+(date<state.today?"disabled":"")+'><span class="cal-number">'+d+'</span>'+(cls&&cls!=="past"?calendarMark(visual[0],visual[1]):'<span class="cal-empty-mark" aria-hidden="true">–</span>')+'</button>';
     }
-    return '<article class="card"><div class="row between"><div class="person-heading">'+avatar(lect.userID,"avatar-medium")+'<div><h2>'+esc(lect.name)+'</h2><p class="muted small">'+esc(office(lect))+'</p></div></div><div class="row">'+button("View profile","person_profile",lect.userID)+button("All dates","day",0,"secondary","")+'</div>'+'</div><div class="row between" style="margin-top:18px">'+button("‹","month",0,"secondary","-1")+'<strong>'+first.toLocaleDateString("en-MY",{month:"long",year:"numeric"})+'</strong>'+button("›","month",0,"secondary","1")+'</div><div class="calendar">'+cells+'</div><div class="legend"><span class="free">Available</span><span class="full">Reserved</span><span class="unavailable">Unavailable</span><span>No published slots</span></div></article>';
+    return '<article class="card"><div class="row between"><div class="person-heading">'+avatar(lect.userID,"avatar-medium")+'<div><h2>'+esc(lect.name)+'</h2><p class="muted small">'+esc(office(lect))+'</p></div></div><div class="row">'+button("View profile","person_profile",lect.userID)+button("All dates","day",0,"secondary","")+'</div>'+'</div><div class="row between" style="margin-top:18px">'+button("‹","month",0,"secondary","-1")+'<strong>'+first.toLocaleDateString("en-MY",{month:"long",year:"numeric"})+'</strong>'+button("›","month",0,"secondary","1")+'</div><div class="calendar">'+cells+'</div>'+calendarLegend([["green","Available"],["amber","Reserved"],["red","Unavailable"],["slate","No published slots"]])+'</article>';
   }
   const lectList=()=>state.lecturers.filter(l=>!nameFilter||[l.name,l.department,office(l)].join(" ").toLowerCase().includes(nameFilter.toLowerCase()));
   function findContent(){
@@ -204,11 +216,14 @@
     let cells=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>'<span class="cal-head">'+d+'</span>').join("")+"<span></span>".repeat(offset);
     for(let day=1;day<=count;day++){
       const date=profileMonth+"-"+String(day).padStart(2,"0"),events=myEvents(date),types=[...new Set(events.map(e=>tone(e.status)))];
-      cells+='<button type="button" class="profile-day '+(date===profileDate?"selected ":"")+(date===state.today?"today":"")+'" data-click="profile_day" data-value="'+date+'" aria-pressed="'+(date===profileDate)+'" aria-label="'+esc(dateLabel(date)+", "+events.length+(events.length===1?" event":" events"))+'"><span>'+day+'</span><span class="calendar-dots" aria-hidden="true">'+types.slice(0,4).map(t=>'<i class="tone-'+t+'"></i>').join("")+(types.length>4?'<i class="tone-slate"></i>':'')+'</span></button>';
+      const priority=["red","amber","green","blue","purple","slate"];
+      types.sort((a,b)=>priority.indexOf(a)-priority.indexOf(b));
+      const names=events.map(e=>label(e.status));
+      cells+='<button type="button" class="profile-day '+(types.length===1?"has-event tone-"+types[0]+" ":"")+(date===profileDate?"selected ":"")+(date===state.today?"today":"")+'" data-click="profile_day" data-value="'+date+'" aria-pressed="'+(date===profileDate)+'" aria-label="'+esc(dateLabel(date)+", "+events.length+(events.length===1?" event":" events")+(names.length?": "+[...new Set(names)].join(", "):""))+'"><span class="cal-number">'+day+'</span><span class="calendar-markers" aria-hidden="true">'+types.slice(0,3).map(t=>calendarMark(t)).join("")+(types.length>3?'<span class="cal-status tone-slate cal-more" title="'+esc(types.slice(3).map(t=>calendarMarks[t].name).join(", "))+'">+'+(types.length-3)+'</span>':'')+'</span></button>';
     }
     const events=myEvents(profileDate);
     const legend=[["green","Available / approved"],["amber","Pending / reserved"],["blue","Completed"],...(lecturer()?[["red","Unavailable"],["slate","Past slots"]]:[["purple","Classes"]])];
-    return '<article class="card profile-calendar"><div class="row between"><h2>My calendar</h2>'+button("Today","profile_today",0,"secondary small")+'</div><p class="muted small">'+(lecturer()?"Consultations, published slots and unavailability.":"Consultation bookings and your saved weekly class schedule.")+'</p><div class="calendar-toolbar">'+button("Previous","profile_month",0,"secondary small","-1")+'<strong>'+esc(first.toLocaleDateString("en-MY",{month:"long",year:"numeric"}))+'</strong>'+button("Next","profile_month",0,"secondary small","1")+'</div><div class="calendar profile-month">'+cells+'</div><div class="calendar-legend">'+legend.map(([c,t])=>'<span><i class="tone-'+c+'"></i>'+t+'</span>').join("")+'</div><div class="calendar-agenda"><h3>'+esc(dateLabel(profileDate))+'</h3>'+(events.length?events.map(e=>'<div class="agenda-event tone-'+tone(e.status)+'"><div><strong>'+esc(e.title)+'</strong><p class="muted small">'+esc([e.start?e.start+"–"+e.end:"All day",e.detail].filter(Boolean).join(" · "))+'</p></div>'+badge(e.status)+'</div>').join(""):empty("No scheduled events on this day."))+'</div></article>';
+    return '<article class="card profile-calendar"><div class="row between"><h2>My calendar</h2>'+button("Today","profile_today",0,"secondary small")+'</div><p class="muted small">'+(lecturer()?"Consultations, published slots and unavailability.":"Consultation bookings and your saved weekly class schedule.")+'</p><div class="calendar-toolbar">'+button("Previous","profile_month",0,"secondary small","-1")+'<strong>'+esc(first.toLocaleDateString("en-MY",{month:"long",year:"numeric"}))+'</strong>'+button("Next","profile_month",0,"secondary small","1")+'</div><div class="calendar profile-month">'+cells+'</div>'+calendarLegend(legend)+'<div class="calendar-agenda"><h3>'+esc(dateLabel(profileDate))+'</h3>'+(events.length?events.map(e=>'<div class="agenda-event tone-'+tone(e.status)+'"><div><strong>'+esc(e.title)+'</strong><p class="muted small">'+esc([e.start?e.start+"–"+e.end:"All day",e.detail].filter(Boolean).join(" · "))+'</p></div>'+badge(e.status)+'</div>').join(""):empty("No scheduled events on this day."))+'</div></article>';
   }
   function scheduleSection(edit=false){
     const sorted=[...state.schedule].sort((a,b)=>days.indexOf(a.dayOfWeek)-days.indexOf(b.dayOfWeek)||a.startTime.localeCompare(b.startTime));
