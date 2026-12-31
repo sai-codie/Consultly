@@ -4,6 +4,7 @@
   const app=document.getElementById("app"), header=document.getElementById("portalHeader"), message=document.getElementById("message"), dialog=document.getElementById("modal");
   let state, busy=false, editingSlot=0, unreadOnly=false, lecturerId=Number(new URLSearchParams(location.search).get("lecturer")||0), month="", selectedDate="", nameFilter="", modeFilter="", searchDate="", bookingsFilter="all";
   const params=new URLSearchParams(location.search);
+  let availabilityMonth="",availabilityDate="",rangeFrom="",rangeTo="",rangePicking=false,rangeAnchor="",unavailableReason="";
   let profileEditing=params.get("mode")==="edit"||location.hash==="#edit", profileMonth="", profileDate="", photoBusy=false;
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const id=v=>Number(v)||0;
@@ -70,6 +71,8 @@
   async function mutate(payload){if(busy)return;busy=true;document.querySelectorAll("button[type=submit]").forEach(x=>x.disabled=true);
     try{const result=await api(payload);if(dialog.open)dialog.close();if(payload.action==="logout"){location.replace(root+"login.html");return;}editingSlot=0;if(payload.action==="book"){location.href=href("bookings");return;}try{
       if(payload.action==="profile_save"){profileEditing=false;history.replaceState(null,"",href(profilePage()));}
+      if(payload.action==="slot_save")setAvailabilityDate(payload.date);
+      if(payload.action==="unavailable_add"){setAvailabilityDate(payload.from);rangeFrom=rangeTo=availabilityDate>=state.today?availabilityDate:state.today;rangePicking=false;rangeAnchor="";unavailableReason="";}
       const draft=(payload.action.startsWith("profile_photo_")||payload.action.startsWith("schedule_"))?document.querySelector('form[data-form="profile_save"]'):null;
       const values=draft?Object.fromEntries(new FormData(draft)):null;
       await reload();
@@ -90,12 +93,109 @@
     const metric=(v,t,k,c)=>'<a class="card metric tone-'+c+'" href="'+href(k)+'"><span class="metric-marker" aria-hidden="true"></span><span class="muted">'+esc(t)+'</span><strong>'+v+'</strong></a>';
     return '<section class="card hero"><div><p class="muted">'+(lecturer()?"Lecturer portal":"Student portal")+'</p><h1>Welcome, '+esc(state.profile.name)+'.</h1><p>'+esc(dateLabel(state.today))+'</p><div class="row" style="margin-top:16px">'+(lecturer()?link("Manage availability","slots","","")+link("Review requests","requests"):link("Find a consultation","find","","")+link("My bookings","bookings"))+'</div></div><img src="'+root+'ollie-profile-polished.svg" alt="Ollie"></section><div class="grid4">'+metric(pending.length,"Awaiting decision",lecturer()?"requests":"bookings","amber")+metric(approved.length,"Approved",lecturer()?"upcoming":"bookings","green")+metric(completed.length,"Completed",histPage(),"blue")+metric(state.notifications.filter(n=>!Number(n.isRead)).length,"Unread notifications","notifications","purple")+'</div><div class="grid2"><section class="stack"><h2>Next consultations</h2>'+(upcoming.length?upcoming.slice(0,5).map(b=>bookingCard(b,false)).join(""):empty("No upcoming consultations."))+'</section><section class="stack"><h2>Recent notifications</h2>'+(state.notifications.length?state.notifications.slice(0,4).map(n=>'<article class="card notice-card tone-'+notificationTone(n.type)+'"><p>'+esc(n.message)+'</p><span class="muted small">'+esc(stamp(n.createdAt))+'</span></article>').join(""):empty("No notifications yet."))+link("View notifications","notifications")+'</section></div>';
   }
+  // Availability views share a single calendar, keeping all existing API actions.
+  function validDay(v){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(v||""))return false;
+    const d=new Date(v+"T00:00:00Z");return !isNaN(d)&&d.toISOString().slice(0,10)===v;
+  }
+  function setAvailabilityDate(v){
+    if(!validDay(v))return;
+    availabilityDate=v;availabilityMonth=v.slice(0,7);
+  }
+  function initAvailability(){
+    if(availabilityDate)return;
+    setAvailabilityDate(validDay(params.get("date"))?params.get("date"):state.today);
+    rangeFrom=rangeTo=availabilityDate>=state.today?availabilityDate:state.today;
+  }
+  const daySlots=d=>state.slots.filter(s=>s.date===d).sort((a,b)=>a.startTime.localeCompare(b.startTime));
+  const dayBlocks=d=>state.unavailable.filter(u=>u.startDate<=d&&u.endDate>=d);
+  const dayBookings=d=>state.bookings.filter(b=>b.date===d);
+  const rangeAffected=(a,b)=>validDay(a)&&validDay(b)&&a<=b?state.bookings.filter(x=>selfActive(x)&&x.date>=a&&x.date<=b):[];
+  function availabilityDayInfo(d){
+    const slots=daySlots(d),bookings=dayBookings(d),blocked=dayBlocks(d).length>0;
+    const free=slots.filter(available).length;
+    // An active consultation reserves an opening, whatever its decision status.
+    const reserved=slots.filter(s=>future(s)&&!Number(s.blocked)&&!available(s)).length;
+    const completed=bookings.filter(b=>b.status==="COMPLETED").length;
+    const past=slots.some(s=>!future(s))&&!completed;
+    const markers=[];
+    if(blocked)markers.push(["red","Unavailable"]);
+    if(free)markers.push(["green",free+" available "+(free===1?"slot":"slots")]);
+    if(reserved)markers.push(["amber",reserved+" reserved "+(reserved===1?"slot":"slots")]);
+    if(completed)markers.push(["blue",completed+" completed "+(completed===1?"consultation":"consultations")]);
+    if(past&&!markers.length)markers.push(["slate","Past slots"]);
+    return {slots,bookings,blocked,free,reserved,completed,markers};
+  }
+  function availabilityCalendar(){
+    const [y,m]=availabilityMonth.split("-").map(Number),first=new Date(y,m-1,1),count=new Date(y,m,0).getDate(),offset=(first.getDay()+6)%7;
+    let cells=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>'<span class="cal-head">'+d+'</span>').join("")+"<span></span>".repeat(offset);
+    for(let day=1;day<=count;day++){
+      const date=availabilityMonth+"-"+String(day).padStart(2,"0"),meta=availabilityDayInfo(date),selected=date===availabilityDate,
+        inRange=page==="unavailable"&&rangeFrom&&rangeTo&&date>=rangeFrom&&date<=rangeTo,
+        single=meta.markers.length===1?" has-event tone-"+meta.markers[0][0]:"";
+      const description=meta.markers.map(x=>x[1]).join(", ")||"No published slots";
+      cells+='<button type="button" class="profile-day availability-day'+single+(selected?" selected":"")+(date===state.today?" today":"")+(inRange?" in-range":"")+'" data-click="availability_day" data-value="'+date+'" aria-pressed="'+selected+'" aria-label="'+esc(dateLabel(date)+", "+description+(inRange?", in selected range":""))+'"><span class="cal-number">'+day+'</span><span class="calendar-markers" aria-hidden="true">'+meta.markers.slice(0,3).map(([k,t])=>calendarMark(k,t)).join("")+(meta.markers.length>3?'<span class="cal-status tone-slate cal-more">+'+(meta.markers.length-3)+'</span>':'')+'</span></button>';
+    }
+    const monthly=state.slots.filter(s=>s.date.startsWith(availabilityMonth)),free=monthly.filter(available).length,reserved=monthly.filter(s=>future(s)&&!Number(s.blocked)&&!available(s)).length;
+    const controls=page==="unavailable"?'<div class="row range-controls">'+button(rangePicking?"Cancel range selection":"Select date range","availability_range",0,rangePicking?"secondary":"")+(rangePicking?'<span class="muted small">'+(rangeAnchor?"Choose the end date.":"Choose the start date.")+'</span>':'<span class="muted small">Click one date or choose a range.</span>')+'</div>':'';
+    return '<article class="card availability-calendar"><div class="row between"><div><h2>Availability calendar</h2><p class="muted small">Select a date to view its schedule.</p></div>'+button("Today","availability_today",0,"secondary small")+'</div><div class="availability-month-summary"><span><strong class="tone-text-green">'+free+'</strong> available this month</span><span><strong class="tone-text-amber">'+reserved+'</strong> reserved this month</span></div><div class="calendar-toolbar">'+button("Previous","availability_month",0,"secondary small","-1")+'<strong>'+esc(first.toLocaleDateString("en-MY",{month:"long",year:"numeric"}))+'</strong>'+button("Next","availability_month",0,"secondary small","1")+'</div>'+controls+'<div class="calendar profile-month availability-month">'+cells+'</div>'+calendarLegend([["green","Available"],["amber","Reserved"],["blue","Completed"],["red","Unavailable"],["slate","Past slots"]])+(page==="unavailable"?'<p class="range-key"><span></span> Selected date range (not published yet)</p>':'')+'</article>';
+  }
+  function shiftAvailabilityMonth(delta){
+    const [y,m]=availabilityMonth.split("-").map(Number),d=new Date(y,m-1+delta,1);
+    availabilityMonth=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+    availabilityDate=availabilityMonth===state.today.slice(0,7)?state.today:availabilityMonth+"-01";
+    render();
+    document.querySelector('[data-click="availability_month"][data-value="'+delta+'"]')?.focus?.();
+  }
+  function selectAvailabilityDay(date){
+    if(!validDay(date))return;
+    setAvailabilityDate(date);
+    if(page==="unavailable"&&date>=state.today){
+      if(rangePicking){
+        if(!rangeAnchor){rangeAnchor=date;rangeFrom=rangeTo=date;}
+        else {rangeFrom=date<rangeAnchor?date:rangeAnchor;rangeTo=date>rangeAnchor?date:rangeAnchor;rangePicking=false;rangeAnchor="";}
+      }else{rangeFrom=rangeTo=date;}
+    }
+    render();
+    document.querySelector('[data-click="availability_day"][data-value="'+date+'"]')?.focus?.();
+  }
   function slotForm(s={}){
-    return hidden("slotID",s.slotID||0)+field("Date","date","date",s.date||state.today,'required min="'+state.today+'"')+'<div class="fields">'+field("Start","startTime","time",time(s.startTime)||"09:00","required")+field("End","endTime","time",time(s.endTime)||"09:30","required")+'</div>'+select("Consultation type","consultationType",typeOpts,s.consultationType||"Face-to-face")+field("Meeting link (online only)","meetingLink","url",s.meetingLink||"", 'placeholder="https://" maxlength="255"');
+    return hidden("slotID",s.slotID||0)+field("Date","date","date",s.date||availabilityDate||state.today,'required min="'+state.today+'"')+'<div class="fields">'+field("Start","startTime","time",time(s.startTime)||"09:00","required")+field("End","endTime","time",time(s.endTime)||"09:30","required")+'</div>'+select("Consultation type","consultationType",typeOpts,s.consultationType||"Face-to-face")+field("Meeting link (online only)","meetingLink","url",s.meetingLink||"", 'placeholder="https://" maxlength="255"');
+  }
+  function openSlotEditor(slotID=0){
+    const s=slotID?state.slots.find(x=>id(x.slotID)===slotID):null;
+    if(slotID&&!s)return;
+    if(!s&&(availabilityDate<state.today||dayBlocks(availabilityDate).length))return;
+    if(s&&(!future(s)||s.status!=="AVAILABLE"||Number(s.hasHistory)||Number(s.hasWaitlist)||Number(s.blocked)||Number(s.overlapsBooking)))return;
+    modal(s?"Edit slot":"Create slot",form("slot_save",slotForm(s||{}),s?"Save changes":"Create slot"));
+  }
+  function openSemesterPublish(){
+    const from=availabilityDate>=state.today?availabilityDate:state.today;
+    const weekday=new Date(from+"T00:00:00").getDay()||7;
+    modal("Publish weekly availability",'<p class="muted small">Choose the semester date range and one recurring weekly time. Existing overlaps and blocked dates are skipped.</p>'+form("slot_publish",'<div class="fields">'+field("From","from","date",from,'required min="'+state.today+'"')+field("To","to","date","","required")+'</div>'+select("Repeat every","weekday",days.map((d,i)=>[i+1,d]),weekday)+'<div class="fields">'+field("Start","startTime","time","09:00","required")+field("End","endTime","time","09:30","required")+'</div>'+select("Consultation type","consultationType",typeOpts,"Face-to-face")+field("Meeting link (online only)","meetingLink","url","","maxlength=255"),"Publish availability"));
+  }
+  function availabilitySlotCard(s){
+    const status=slotState(s),current=state.bookings.find(b=>id(b.slotID)===id(s.slotID)&&(selfActive(b)||b.status==="COMPLETED"));
+    const editable=future(s)&&available(s)&&!Number(s.hasHistory)&&!Number(s.hasWaitlist);
+    return '<article class="availability-slot tone-'+tone(status)+'"><div class="row between"><strong>'+esc(time(s.startTime)+"–"+time(s.endTime))+'</strong>'+badge(status)+'</div><div class="row">'+modeBadge(s.consultationType)+'<span class="muted small">'+esc(s.consultationType==="Online"?"Online meeting":office(state.profile))+'</span></div>'+(current?'<div class="availability-person"><div class="person-heading">'+avatar(current.studentID,"avatar-medium")+'<div><strong>'+esc(current.studentName||"Student")+'</strong><p class="muted small">'+esc(current.reason||"Consultation")+'</p></div></div><div class="row">'+badge(current.status)+button("View profile","person_profile",current.studentID,"secondary small")+'</div></div>':'')+(editable?'<div class="row">'+button("Edit","edit_slot",s.slotID,"secondary small")+button("Remove","remove_slot",s.slotID,"danger small")+'</div>':Number(s.hasHistory)||Number(s.hasWaitlist)?'<p class="muted small">Linked to booking or waiting-list history.</p>':'')+'</article>';
+  }
+  function selectedAvailability(){
+    const d=availabilityDate,meta=availabilityDayInfo(d),blocks=dayBlocks(d),past=d<state.today,canCreate=!past&&!meta.blocked;
+    return '<article class="card availability-agenda stack"><div class="row between"><div><h2>'+esc(dateLabel(d))+'</h2><p class="muted small">My slots ('+meta.slots.length+')</p></div>'+(canCreate?button("Create slot","create_slot",0,""):'')+'</div><div class="row availability-counts"><span class="event-label tone-green">'+meta.free+' available</span><span class="event-label tone-amber">'+meta.reserved+' reserved</span>'+(meta.completed?'<span class="event-label tone-blue">'+meta.completed+' completed</span>':'')+'</div>'+(meta.blocked?'<div class="warning"><strong>Unavailable</strong>'+blocks.map(u=>'<p>'+esc(u.reason||"Blocked period")+'</p>').join("")+'</div>':past?'<div class="info">Past date. View records only.</div>':'')+(meta.slots.length?meta.slots.map(availabilitySlotCard).join(""):empty(meta.blocked?"This date is blocked.":past?"No slots were published on this date.":"No slots published for this date."))+(meta.bookings.some(b=>selfActive(b))?'<div class="row">'+link("Review requests","requests")+link("Upcoming consultations","upcoming")+'</div>':'')+'<div class="row availability-links">'+(page==="slots"&&!past?link(meta.blocked?"Manage unavailability":"Mark unavailable","unavailable","?date="+d):page==="unavailable"?link("Manage slots","slots","?date="+d):'')+'</div></article>';
   }
   function slots(){
-    const s=state.slots.find(s=>id(s.slotID)===editingSlot)||{}, shown=state.slots.filter(s=>s.date>=state.today), past=state.slots.length-shown.length;
-    return heading("Manage slots","Create, update and publish consultation availability.",button("Refresh","refresh"))+'<div class="grid2"><section class="stack"><article class="card"><h2>'+(editingSlot?"Edit slot":"Create a slot")+'</h2>'+form("slot_save",slotForm(s),editingSlot?"Save changes":"Create slot")+(editingSlot?'<div class="row" style="margin-top:10px">'+button("Cancel editing","edit_slot",0)+'</div>':'')+'</article><article class="card"><h2>Publish for the semester</h2><p class="muted small">Repeat one time range each week; existing overlaps and blocked dates are skipped.</p>'+form("slot_publish",'<div class="fields">'+field("From","from","date",state.today,"required")+field("To","to","date","","required")+'</div>'+select("Repeat every","weekday",days.map((d,i)=>[i+1,d]),1)+'<div class="fields">'+field("Start","startTime","time","09:00","required")+field("End","endTime","time","09:30","required")+'</div>'+select("Consultation type","consultationType",typeOpts,"Face-to-face")+field("Meeting link (online only)","meetingLink","url","","maxlength=255"),"Publish availability")+'</article></section><section class="stack"><div class="row between"><h2>My slots ('+shown.length+')</h2><span class="muted small">'+past+' past slots</span></div>'+(shown.length?shown.map(s=>'<article class="card slot-card tone-'+tone(slotState(s))+'"><div class="row between"><h3>'+esc(dateTime(s))+'</h3>'+badge(slotState(s))+'</div><div>'+modeBadge(s.consultationType)+'</div><p class="muted small">'+esc(s.consultationType==="Online"?"Online meeting":office(state.profile))+'</p>'+((s.status==="AVAILABLE"&&!Number(s.hasHistory)&&!Number(s.hasWaitlist))?'<div class="row">'+button("Edit","edit_slot",s.slotID)+button("Remove","remove_slot",s.slotID,"danger")+'</div>':'<p class="muted small">Reserved or linked to booking history.</p>')+'</article>').join(""):empty("No slots published yet."))+'</section></div>';
+    initAvailability();
+    return heading("Manage availability","Select a date to view, create or update consultation slots.",'<div class="row">'+button("Publish semester","publish_semester",0,"secondary")+button("Refresh","refresh")+'</div>')+'<div class="availability-layout">'+availabilityCalendar()+'<section class="stack">'+selectedAvailability()+'</section></div>';
+  }
+  function unavailabilityImpact(){
+    if(!validDay(rangeFrom)||!validDay(rangeTo)||rangeTo<rangeFrom||rangeFrom<state.today)return '<div class="warning">Choose a valid date range from today onward.</div>';
+    const affected=rangeAffected(rangeFrom,rangeTo);
+    return affected.length?'<div class="warning"><strong>'+affected.length+' active '+(affected.length===1?"consultation":"consultations")+' affected</strong><p>Publishing this period will cancel these appointments and notify the students. Confirm below before publishing.</p></div>':'<div class="info">No active consultations in this range. Students will not be able to book the blocked dates.</div>';
+  }
+  function unavailability(){
+    initAvailability();
+    const announcements=state.unavailable;
+    return heading("Unavailability","Choose dates to block and notify affected students.",'<div class="row">'+link("Manage slots","slots","?date="+availabilityDate)+button("Refresh","refresh")+'</div>')+'<div class="availability-layout"><section class="stack">'+availabilityCalendar()+selectedAvailability()+'</section><section class="stack"><article class="card"><h2>Block consultation dates</h2><p class="muted small">Choose the range on the calendar or enter the dates below.</p>'+form("unavailable_add",'<div class="fields">'+field("Start date","from","date",rangeFrom,'required min="'+state.today+'"')+field("End date","to","date",rangeTo,'required min="'+rangeFrom+'"')+'</div>'+textarea("Reason","reason",unavailableReason,"required maxlength=1000")+'<div id="unavailabilityImpact">'+unavailabilityImpact()+'</div><label class="check"><input type="checkbox" name="confirmCancel"> I understand that active appointments in this period will be cancelled and students notified.</label>',"Publish unavailability")+'</article><article class="card stack"><h2>Current announcements</h2>'+(announcements.length?announcements.map(u=>'<div class="availability-slot tone-red"><div class="row between"><strong>'+esc(dateLabel(u.startDate)+(u.startDate!==u.endDate?" – "+dateLabel(u.endDate):""))+'</strong>'+badge("UNAVAILABLE")+'</div><p>'+esc(u.reason)+'</p><div class="row">'+button("Show dates","show_block",u.unavailabilityID,"secondary small")+button("Remove announcement","remove_unavailable",u.unavailabilityID,"danger small")+'</div></div>').join(""):empty("No unavailability announcements."))+'</article></section></div>';
   }
   function shiftMonth(delta){const [y,m]=month.split("-").map(Number),d=new Date(y,m-1+delta,1);month=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");selectedDate="";searchDate="";const f=document.getElementById("searchDate");if(f)f.value="";renderFindContent();}
   function calendar(lect){
@@ -169,9 +269,6 @@
   function bookingDetails(){
     const b=state.bookings.find(b=>id(b.bookingID)===Number(params.get("bookingID")));
     return heading("Appointment details","Review your confirmed or pending consultation.",link("Back to bookings","bookings"))+(b?bookingCard(b):empty("Booking not found. Open My bookings and select an appointment."));
-  }
-  function unavailability(){
-    return heading("Unavailability","Block specific dates and notify affected students.")+'<div class="grid2"><article class="card"><h2>Announce unavailability</h2>'+form("unavailable_add",'<div class="fields">'+field("Start date","from","date",state.today,"required")+field("End date","to","date",state.today,"required")+'</div>'+textarea("Reason","reason","","required maxlength=1000")+'<label class="check"><input type="checkbox" name="confirmCancel"> I understand that active appointments in this period will be cancelled and students notified.</label>',"Publish unavailability")+'</article><section class="stack"><h2>Current announcements</h2>'+(state.unavailable.length?state.unavailable.map(u=>'<article class="card stack"><h3>'+esc(dateLabel(u.startDate)+" – "+dateLabel(u.endDate))+'</h3><p>'+esc(u.reason)+'</p><div class="row">'+button("Remove announcement","remove_unavailable",u.unavailabilityID,"danger")+'</div></article>').join(""):empty("No unavailability announcements."))+'</section></div>';
   }
   const personDetails=info=>'<dl class="detail-list">'+info.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v??"—").replace(/^$/,"—")+'</dd></div>').join("")+'</dl>';
   function showPerson(userID){
@@ -306,7 +403,14 @@
     switch(a){
       case "refresh":reload().then(()=>report("Latest data loaded.")).catch(e=>report(e.message,true));break;
       case "logout":mutate({action:"logout"});break;
-      case "edit_slot":editingSlot=n;render();document.querySelector(".portal-content").scrollTop=0;break;
+      case "edit_slot":openSlotEditor(n);break;
+      case "create_slot":openSlotEditor();break;
+      case "publish_semester":openSemesterPublish();break;
+      case "availability_day":selectAvailabilityDay(v);break;
+      case "availability_month":shiftAvailabilityMonth(Number(v));break;
+      case "availability_today":selectAvailabilityDay(state.today);break;
+      case "availability_range":rangePicking=!rangePicking;rangeAnchor="";render();break;
+      case "show_block":{const u=state.unavailable.find(x=>id(x.unavailabilityID)===n);if(u){rangePicking=false;rangeAnchor="";setAvailabilityDate(u.startDate);render();}break;}
       case "remove_slot":if(confirm("Remove this unused slot?"))mutate({action:"slot_remove",slotID:n});break;
       case "lecturer":lecturerId=n;selectedDate=searchDate||"";if(searchDate)month=searchDate.slice(0,7);renderFindContent();break;
       case "month":shiftMonth(Number(v));break;
@@ -333,9 +437,17 @@
       case "close_modal":dialog.close();break;
     }
   });
-  document.addEventListener("input",e=>{if(e.target.name==="nameFilter"){nameFilter=e.target.value;renderFindContent();}});
+  document.addEventListener("input",e=>{
+    if(e.target.name==="nameFilter"){nameFilter=e.target.value;renderFindContent();}
+    if(page==="unavailable"&&e.target.name==="reason"&&e.target.closest('[data-form="unavailable_add"]'))unavailableReason=e.target.value;
+  });
   document.addEventListener("change",e=>{
     if(e.target.name==="profilePhoto"){previewPhoto(e.target);return;}
+    if(page==="unavailable"&&["from","to"].includes(e.target.name)&&e.target.closest('[data-form="unavailable_add"]')){
+      if(e.target.name==="from"){rangeFrom=e.target.value;if(!validDay(rangeTo)||rangeTo<rangeFrom)rangeTo=rangeFrom;setAvailabilityDate(rangeFrom);}
+      else{rangeTo=e.target.value;if(validDay(rangeTo))setAvailabilityDate(rangeTo);}
+      rangePicking=false;rangeAnchor="";render();return;
+    }
     if(["requestedStart","requestedEnd"].includes(e.target.name))updateRequestClash();
     if(e.target.name==="modeFilter"){modeFilter=e.target.value;renderFindContent();}
     if(e.target.name==="searchDate"){searchDate=e.target.value;selectedDate=searchDate;if(searchDate)month=searchDate.slice(0,7);renderFindContent();}
