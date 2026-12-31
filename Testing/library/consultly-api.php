@@ -14,6 +14,15 @@ function stmt(string $sql,array $params=[]): mysqli_stmt {
 function rows(string $sql,array $params=[]): array { return stmt($sql,$params)->get_result()->fetch_all(MYSQLI_ASSOC); }
 function one(string $sql,array $params=[]): ?array { return rows($sql,$params)[0]??null; }
 function run(string $sql,array $params=[]): int { return stmt($sql,$params)->affected_rows; }
+function photo_ready(): bool {
+    try {
+        stmt('SELECT userID FROM user_profile_photo LIMIT 0');
+        return true;
+    } catch(mysqli_sql_exception $e) {
+        if((int)$e->getCode()===1146) return false;
+        throw $e;
+    }
+}
 function require_role(string $r): void { global $role; if($role!==$r) fail('This action is not available to your role.'); }
 function val(string $k,string $default=''): string { global $p; return trim((string)($p[$k]??$default)); }
 function num(string $k): int { global $p; return max(0,(int)($p[$k]??0)); }
@@ -81,6 +90,7 @@ try {
         $profile=array_merge($profile,one('SELECT * FROM '.($role==='STUDENT'?'student':'lecturer').' WHERE userID=?',[$uid])??[]);
         $bookings=rows("SELECT b.*,s.lecturerID,s.date,s.startTime,s.endTime,CASE WHEN b.status IN ('APPROVED','COMPLETED') THEN s.meetingLink ELSE NULL END AS meetingLink,
             lu.name AS lecturerName,su.name AS studentName,l.department,l.officeBuilding,l.officeFloor,l.roomNumber,l.locationDetails,
+            st.program AS studentProgram,st.yearOfStudy AS studentYear,st.subjects AS studentSubjects,
             (SELECT studentQuestion FROM consultation_agenda WHERE bookingID=b.bookingID ORDER BY agendaID LIMIT 1) AS studentQuestion,
             (SELECT lecturerResponse FROM consultation_agenda WHERE bookingID=b.bookingID ORDER BY agendaID LIMIT 1) AS lecturerResponse,
             (SELECT preparationInstructions FROM consultation_agenda WHERE bookingID=b.bookingID ORDER BY agendaID LIMIT 1) AS preparationInstructions,
@@ -89,7 +99,7 @@ try {
             (SELECT checkInMethod FROM attendance_record WHERE bookingID=b.bookingID ORDER BY attendanceID DESC LIMIT 1) AS checkInMethod,
             (SELECT rating FROM feedback WHERE bookingID=b.bookingID ORDER BY feedbackID DESC LIMIT 1) AS rating,
             (SELECT comment FROM feedback WHERE bookingID=b.bookingID ORDER BY feedbackID DESC LIMIT 1) AS feedbackComment
-            FROM booking b JOIN slot s ON s.slotID=b.slotID JOIN lecturer l ON l.userID=s.lecturerID JOIN user lu ON lu.userID=l.userID JOIN user su ON su.userID=b.studentID WHERE ".($role==='STUDENT'?'b.studentID':'s.lecturerID')."=? ORDER BY s.date,s.startTime,b.bookingID",[$uid]);
+            FROM booking b JOIN slot s ON s.slotID=b.slotID JOIN lecturer l ON l.userID=s.lecturerID JOIN user lu ON lu.userID=l.userID JOIN user su ON su.userID=b.studentID LEFT JOIN student st ON st.userID=b.studentID WHERE ".($role==='STUDENT'?'b.studentID':'s.lecturerID')."=? ORDER BY s.date,s.startTime,b.bookingID",[$uid]);
         $slots=rows("SELECT s.slotID,s.lecturerID,s.date,s.startTime,s.endTime,s.consultationType,s.status,
             CASE WHEN EXISTS(SELECT 1 FROM lecturer_unavailability x WHERE x.lecturerID=s.lecturerID AND s.date BETWEEN x.startDate AND x.endDate) THEN 1 ELSE 0 END AS blocked,
             CASE WHEN EXISTS(SELECT 1 FROM booking b WHERE b.slotID=s.slotID) THEN 1 ELSE 0 END AS hasHistory,
@@ -102,7 +112,14 @@ try {
         $schedule=$role==='STUDENT'?rows('SELECT * FROM class_schedule WHERE studentID=? ORDER BY dayOfWeek,startTime',[$uid]):[];
         $waiting=$role==='STUDENT'?rows('SELECT w.*,s.date,s.startTime,u.name AS lecturerName FROM waiting_list w JOIN slot s ON s.slotID=w.slotID JOIN user u ON u.userID=s.lecturerID WHERE w.studentID=? ORDER BY w.joinedAt DESC',[$uid]):[];
         $notifications=rows('SELECT notificationID,message,type,isRead,createdAt FROM notification WHERE userID=? ORDER BY createdAt DESC,notificationID DESC LIMIT 100',[$uid]);
-        result(['ok'=>true,'csrf'=>$csrf,'today'=>date('Y-m-d'),'now'=>date('Y-m-d H:i:s'),'profile'=>$profile,'bookings'=>$bookings,'slots'=>$slots,'lecturers'=>$lecturers,'unavailable'=>$unavailable,'schedule'=>$schedule,'waiting'=>$waiting,'notifications'=>$notifications]);
+        $photosEnabled=photo_ready(); $photoVersions=[];
+        if($photosEnabled){
+            $visible=$role==='STUDENT'
+                ? rows("SELECT p.userID,p.photoVersion FROM user_profile_photo p WHERE p.userID=? OR p.userID IN (SELECT userID FROM lecturer)",[$uid])
+                : rows("SELECT p.userID,p.photoVersion FROM user_profile_photo p WHERE p.userID=? OR p.userID IN (SELECT b.studentID FROM booking b JOIN slot s ON s.slotID=b.slotID WHERE s.lecturerID=?)",[$uid,$uid]);
+            foreach($visible as $photo) $photoVersions[(int)$photo['userID']]=$photo['photoVersion'];
+        }
+        result(['ok'=>true,'photosEnabled'=>$photosEnabled,'photoVersions'=>(object)$photoVersions,'csrf'=>$csrf,'today'=>date('Y-m-d'),'now'=>date('Y-m-d H:i:s'),'profile'=>$profile,'bookings'=>$bookings,'slots'=>$slots,'lecturers'=>$lecturers,'unavailable'=>$unavailable,'schedule'=>$schedule,'waiting'=>$waiting,'notifications'=>$notifications]);
     }
     if($_SERVER['REQUEST_METHOD']!=='POST') result(['ok'=>false,'error'=>'Use POST for changes.'],405);
     $db->query('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
@@ -241,6 +258,27 @@ try {
         case 'notification_read':
             if(num('id')) run('UPDATE notification SET isRead=1 WHERE notificationID=? AND userID=?',[num('id'),$uid]);
             else run('UPDATE notification SET isRead=1 WHERE userID=?',[$uid]); $message='Notifications marked as read.'; break;
+        case 'profile_photo_save':
+            if(!photo_ready()) fail('Profile photos are not set up yet. Ask your team to import migration 001.');
+            if(!function_exists('imagecreatefromstring')||!function_exists('imagejpeg')) fail('Photo processing requires the PHP GD extension. Ask your developer to enable GD.');
+            $encoded=val('photo');
+            if($encoded===''||strlen($encoded)>700000) fail('Choose a smaller image.');
+            $raw=base64_decode($encoded,true);
+            if($raw===false||strlen($raw)>512000) fail('Choose a valid image (up to 500 KB after resizing).');
+            $size=@getimagesizefromstring($raw);
+            if(!$size||$size[2]!==IMAGETYPE_JPEG||$size[0]!==512||$size[1]!==512) fail('Invalid photo. Choose a JPG, PNG or WebP image again.');
+            $img=@imagecreatefromstring($raw);
+            if(!$img) fail('Could not read this image.');
+            // Re-encode on the server: remove metadata and never retain the original upload.
+            ob_start();
+            try { $ok=imagejpeg($img,null,86); $jpeg=ob_get_contents(); } finally { ob_end_clean(); imagedestroy($img); }
+            if(!$ok||!is_string($jpeg)||strlen($jpeg)>512000) fail('Could not prepare this image.');
+            $version=bin2hex(random_bytes(16));
+            run('INSERT INTO user_profile_photo(userID,photoData,photoVersion) VALUES(?,?,?) ON DUPLICATE KEY UPDATE photoData=VALUES(photoData),photoVersion=VALUES(photoVersion)',[$uid,$jpeg,$version]);
+            $message='Profile photo updated.'; break;
+        case 'profile_photo_remove':
+            if(!photo_ready()) fail('Profile photos are not set up yet.');
+            run('DELETE FROM user_profile_photo WHERE userID=?',[$uid]); $message='Profile photo removed.'; break;
         case 'profile_save':
             $name=val('name'); $email=val('email'); if($name===''||strlen($name)>120||strlen($email)>150||!filter_var($email,FILTER_VALIDATE_EMAIL)) fail('Enter a valid name and email.');
             if(one('SELECT userID FROM user WHERE email=? AND userID<>?',[$email,$uid])) fail('That email is already registered.');
